@@ -1,5 +1,5 @@
 [lint]
-respect-gitignore = true
+respect-gitignore = "repository-only"
 # CHANGELOG repeats section names (## Added, ## Fixed) across versions
 # and contains long entries; .claude/, _build/, deps/ are gitignored.
 exclude = ["./CHANGELOG.md"]
