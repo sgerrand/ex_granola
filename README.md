@@ -69,7 +69,8 @@ Filter and paginate:
 ```
 
 Available filters: `:created_before`, `:created_after`, `:updated_after`,
-`:cursor`, `:page_size` (1–30, default 10).
+`:folder_id` (includes child folders), `:space_id`, `:cursor`, `:page_size`
+(1–30, default 10).
 
 ### Get a note
 

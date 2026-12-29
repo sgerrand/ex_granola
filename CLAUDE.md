@@ -40,7 +40,7 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 
 **API summary:**
 
-- `GET /v1/notes` — list notes with optional `created_before`, `created_after`, `updated_after`, `cursor`, `page_size` filters
+- `GET /v1/notes` — list notes with optional `created_before`, `created_after`, `updated_after`, `folder_id`, `space_id`, `cursor`, `page_size` filters
 - `GET /v1/notes/{note_id}` — get a single note; pass `include: :transcript` for full transcript
 - `GET /v1/audit` — list audit events with optional `action`, `occurred_before`, `occurred_after`, `cursor`, `page_size` filters; ordered by `collected_at` newest first
 - `stream/2` — lazy `Stream` that auto-paginates via cursor
