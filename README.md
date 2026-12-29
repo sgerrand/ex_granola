@@ -121,9 +121,24 @@ Use `segment.speaker[:name]` rather than `segment.speaker.name` for these, as a
 missing key raises.
 
 `note.transcript` is `nil` if a workspace admin has turned off transcript access.
-A transcript that is too large to send returns a 413 error.
+A transcript that is too large to send returns a 413 error. Use
+[`Granola.Transcripts`](#read-a-long-transcript) for those.
 
 > Notes without a generated AI summary return a 404 error.
+
+### Read a long transcript
+
+`Granola.Transcripts.stream/3` reads a transcript of any length, fetching the
+next page only when needed:
+
+```elixir
+Granola.Transcripts.stream(client, "not_1d3tmYTlCICgjy", page_size: 100)
+|> Stream.each(fn segment -> IO.puts(segment.text) end)
+|> Stream.run()
+```
+
+Pass `:from_time` (a `DateTime`) to start partway through. `:page_size` is 1–100,
+default 50. To fetch one page at a time, use `Granola.Transcripts.get/3`.
 
 ### Stream all notes
 
