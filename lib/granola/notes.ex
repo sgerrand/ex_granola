@@ -48,7 +48,9 @@ defmodule Granola.Notes do
 
   ## Options
 
-    * `:include` - Set to `:transcript` to include the full meeting transcript
+    * `:include` - Set to `:transcript` to include the full meeting transcript.
+      A transcript that is too long returns a `413` error; read it with
+      `Granola.Transcripts.stream/3` instead.
 
   ## Examples
 
