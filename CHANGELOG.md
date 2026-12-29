@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.2](https://github.com/sgerrand/ex_granola/compare/v1.1.1...v1.1.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** clear security advisories and audit packages in CI ([#51](https://github.com/sgerrand/ex_granola/issues/51)) ([dc8d204](https://github.com/sgerrand/ex_granola/commit/dc8d204811b0648b4eaf24a6c742c109aeada438))
+* escape resource IDs in URL paths ([#52](https://github.com/sgerrand/ex_granola/issues/52)) ([96e31cc](https://github.com/sgerrand/ex_granola/commit/96e31cc87c634d4c670c59cc24b1615f8ac8923a))
+* honour :page_size in streams ([#50](https://github.com/sgerrand/ex_granola/issues/50)) ([5c0e999](https://github.com/sgerrand/ex_granola/commit/5c0e999ad3347903f506e5ae9cd17689d8b1d9b3))
+* send date filters as ISO 8601 ([#49](https://github.com/sgerrand/ex_granola/issues/49)) ([0daf7ac](https://github.com/sgerrand/ex_granola/commit/0daf7ac18413094e2d9ccb6c1ab65c51206101f5))
+
 ## [1.1.1](https://github.com/sgerrand/ex_granola/compare/v1.1.0...v1.1.1) (2026-10-26)
 
 
