@@ -105,7 +105,7 @@ defmodule Granola.Audit do
   """
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(%Client{} = client, opts \\ []) do
-    base_opts = Keyword.delete(opts, :cursor)
+    base_opts = opts |> Keyword.delete(:cursor) |> Params.build(@params)
 
     Paginator.stream(:events, fn page_opts ->
       list(client, Keyword.merge(base_opts, page_opts))

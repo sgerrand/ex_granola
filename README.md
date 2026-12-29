@@ -14,7 +14,7 @@ Elixir client for the [Granola API](https://docs.granola.ai/introduction).
 ```elixir
 def deps do
   [
-    {:granola, "~> 1.1.1"}
+    {:granola, "~> 1.1.2"}
   ]
 end
 ```
@@ -69,7 +69,8 @@ Filter and paginate:
 ```
 
 Available filters: `:created_before`, `:created_after`, `:updated_after`,
-`:cursor`, `:page_size` (1–30, default 10).
+`:folder_id` (includes child folders), `:space_id`, `:cursor`, `:page_size`
+(1–30, default 10).
 
 ### Get a note
 
@@ -120,9 +121,24 @@ Use `segment.speaker[:name]` rather than `segment.speaker.name` for these, as a
 missing key raises.
 
 `note.transcript` is `nil` if a workspace admin has turned off transcript access.
-A transcript that is too large to send returns a 413 error.
+A transcript that is too large to send returns a 413 error. Use
+[`Granola.Transcripts`](#read-a-long-transcript) for those.
 
 > Notes without a generated AI summary return a 404 error.
+
+### Read a long transcript
+
+`Granola.Transcripts.stream/3` reads a transcript of any length, fetching the
+next page only when needed:
+
+```elixir
+Granola.Transcripts.stream(client, "not_1d3tmYTlCICgjy", page_size: 100)
+|> Stream.each(fn segment -> IO.puts(segment.text) end)
+|> Stream.run()
+```
+
+Pass `:from_time` (a `DateTime`) to start partway through. `:page_size` is 1–100,
+default 50. To fetch one page at a time, use `Granola.Transcripts.get/3`.
 
 ### Stream all notes
 
@@ -188,6 +204,19 @@ pages through all of them lazily.
 Each folder has `:id`, `:object`, `:name`, `:parent_folder_id` (`nil` for a
 top-level folder) and `:space_id` (`nil` if the folder is not in a space your key
 can access). `:space_id` can be missing, so read it with `folder[:space_id]`.
+
+### List spaces
+
+```elixir
+{:ok, result} = Granola.Spaces.list(client)
+
+for space <- result.spaces do
+  IO.puts("#{space.id} #{space.name}")
+end
+```
+
+Takes `:cursor` and `:page_size` (1–30, default 10). `Granola.Spaces.stream/2`
+pages through all of them lazily.
 
 ### Webhooks
 
@@ -368,6 +397,9 @@ case Granola.Notes.get(client, id) do
   {:error, %Req.TransportError{} = err} -> {:network_error, err}
 end
 ```
+
+Options a function does not know are ignored, and a warning naming them is
+logged. Check your logs if a filter seems to have no effect.
 
 ## Testing
 

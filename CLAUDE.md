@@ -23,11 +23,13 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 
 - `lib/granola.ex` — `new/1` entry point, delegates to `Granola.Client`
 - `lib/granola/client.ex` — `%Granola.Client{}` struct; wraps `Req.new/1` with base URL, bearer auth, and JSON decoding via `decoders: [json: &Jason.decode(&1, keys: keys)]`, where `keys` comes from the `:keys` option (`:atoms` default, `:strings` for open-ended payloads like audit events — atoms are never garbage collected)
-- `lib/granola/params.ex` — builds query params; encodes `Date`/`DateTime` as ISO 8601 in UTC and rejects `NaiveDateTime`
+- `lib/granola/params.ex` — builds query params and request bodies; warns about unknown options and encodes `Date`/`DateTime` as ISO 8601 in UTC and rejects `NaiveDateTime`
 - `lib/granola/notes.ex` — `list/2`, `get/3`, `stream/2`
+- `lib/granola/transcripts.ex` — `get/3`, `stream/3`; pages through one note's transcript
 - `lib/granola/audit.ex` — `list/2`, `stream/2` for the workspace audit log (Enterprise, separate API key)
 - `lib/granola/search.ex` — `notes/2`, `transcripts/2`, `stream_notes/2`, `stream_transcripts/2`; POST with a JSON body, and a follow-up page sends only `cursor` and `page_size`
 - `lib/granola/folders.ex` — `list/2`, `stream/2`
+- `lib/granola/spaces.ex` — `list/2`, `stream/2`
 - `lib/granola/webhook_endpoints.ex` — `create/2`, `list/1`, `update/3`, `delete/2`
 - `lib/granola/webhooks.ex` — receiving side: `verify_and_parse/4`, `verify/4`, `parse/1`, `event_types/0`
 - `lib/granola/webhooks/signature.ex` — Standard Webhooks HMAC-SHA256 verification (`verify/4`, `sign/4`); no HTTP, no `Client`
@@ -41,12 +43,14 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 
 **API summary:**
 
-- `GET /v1/notes` — list notes with optional `created_before`, `created_after`, `updated_after`, `cursor`, `page_size` filters
+- `GET /v1/notes` — list notes with optional `created_before`, `created_after`, `updated_after`, `folder_id`, `space_id`, `cursor`, `page_size` filters
 - `GET /v1/notes/{note_id}` — get a single note; pass `include: :transcript` for full transcript
+- `GET /v1/notes/{note_id}/transcript` — transcript in pages, with optional `from_time`, `cursor`, `page_size` (max 100); needed when get note returns `413`
 - `GET /v1/audit` — list audit events with optional `action`, `occurred_before`, `occurred_after`, `cursor`, `page_size` filters; ordered by `collected_at` newest first
 - `POST /v1/notes/search`, `POST /v1/notes/transcripts/search` — keyword search; the last page's `completion_status` is `exhausted` or `incomplete`
 - `stream/2` — lazy `Stream` that auto-paginates via cursor
 - `GET /v1/folders` — list folders with optional `cursor`, `page_size`
+- `GET /v1/spaces` — list spaces with optional `cursor`, `page_size`
 - `POST /v1/webhook-endpoints` — returns **201**; `signing_secret` is returned once only
 - `GET /v1/webhook-endpoints`, `PATCH`/`DELETE /v1/webhook-endpoints/{id}`
 

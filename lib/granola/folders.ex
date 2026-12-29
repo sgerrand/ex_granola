@@ -8,6 +8,9 @@ defmodule Granola.Folders do
 
   alias Granola.Client
   alias Granola.Paginator
+  alias Granola.Params
+
+  @params [:cursor, :page_size]
 
   @doc """
   Lists folders visible to the authenticated API key.
@@ -26,7 +29,7 @@ defmodule Granola.Folders do
   """
   @spec list(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def list(%Client{req: req}, opts \\ []) do
-    params = Keyword.take(opts, [:cursor, :page_size])
+    params = Params.build(opts, @params)
 
     case Req.get(req, url: "/folders", params: params) do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
@@ -51,7 +54,7 @@ defmodule Granola.Folders do
   """
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(%Client{} = client, opts \\ []) do
-    base_opts = Keyword.delete(opts, :cursor)
+    base_opts = opts |> Keyword.delete(:cursor) |> Params.build(@params)
 
     Paginator.stream(:folders, fn page_opts ->
       list(client, Keyword.merge(base_opts, page_opts))

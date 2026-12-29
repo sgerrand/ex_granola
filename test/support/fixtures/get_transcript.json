@@ -1,0 +1,12 @@
+{
+  "transcript": [
+    {
+      "speaker": {"source": "microphone", "attribution": "me", "name": "Oat Benson"},
+      "text": "Let's get started.",
+      "start_time": "2026-01-27T15:00:01Z",
+      "end_time": "2026-01-27T15:00:04Z"
+    }
+  ],
+  "hasMore": false,
+  "cursor": null
+}

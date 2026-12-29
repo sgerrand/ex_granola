@@ -3,8 +3,7 @@ defmodule Granola.Client do
   Holds configuration for the Granola API client.
 
   Create one with `Granola.new/1` and pass it to any function that talks to the
-  API: `Granola.Notes`, `Granola.Folders`, `Granola.WebhookEndpoints` and
-  `Granola.Audit`.
+  API, such as `Granola.Notes.list/2`.
 
   `Granola.Webhooks` and its submodules work on delivery payloads rather than
   the API, so they take no client.
