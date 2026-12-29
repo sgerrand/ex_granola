@@ -16,7 +16,10 @@ defmodule Granola.ParamsTest do
   end
 
   test "logs nothing when every option is allowed" do
-    assert capture_log(fn -> Params.build([page_size: 5], [:page_size]) end) == ""
+    # Other tests run at the same time and their logs are captured too, so look
+    # for this warning rather than an empty log.
+    refute capture_log(fn -> Params.build([page_size: 5], [:page_size]) end) =~
+             "Expected only: [:page_size]"
   end
 
   test "encodes a Date" do

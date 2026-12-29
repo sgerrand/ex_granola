@@ -144,7 +144,11 @@ defmodule Granola.SearchTest do
 
     test "log nothing when the search is exhausted", %{client: client} do
       stub(fixture("search_notes.json"))
-      assert capture_log(fn -> client |> Search.stream_notes() |> Enum.to_list() end) == ""
+
+      # Other tests run at the same time and their logs are captured too, so
+      # look for this warning rather than an empty log.
+      refute capture_log(fn -> client |> Search.stream_notes() |> Enum.to_list() end) =~
+               "Granola search stopped"
     end
 
     test "throw on error", %{client: client} do
