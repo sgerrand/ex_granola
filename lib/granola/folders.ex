@@ -38,6 +38,10 @@ defmodule Granola.Folders do
   @doc """
   Returns a `Stream` that lazily pages through all folders.
 
+  Accepts the same options as `list/2`, except `:cursor`. `:page_size` sets how
+  many folders each request fetches. Pass `30`, the maximum, to make fewer requests
+  when reading many folders.
+
   ## Examples
 
       iex> client = Granola.new(api_key: "grn_xxx")
@@ -45,8 +49,12 @@ defmodule Granola.Folders do
       ["Top secret recipes", ...]
 
   """
-  @spec stream(Client.t()) :: Enumerable.t()
-  def stream(%Client{} = client) do
-    Paginator.stream(:folders, fn page_opts -> list(client, page_opts) end)
+  @spec stream(Client.t(), keyword()) :: Enumerable.t()
+  def stream(%Client{} = client, opts \\ []) do
+    base_opts = Keyword.delete(opts, :cursor)
+
+    Paginator.stream(:folders, fn page_opts ->
+      list(client, Keyword.merge(base_opts, page_opts))
+    end)
   end
 end
