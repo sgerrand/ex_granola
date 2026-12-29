@@ -336,6 +336,9 @@ case Granola.Notes.get(client, id) do
 end
 ```
 
+Options a function does not know are ignored, and a warning naming them is
+logged. Check your logs if a filter seems to have no effect.
+
 ## Testing
 
 Use `Req.Test` to stub HTTP calls without making real requests:
