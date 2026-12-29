@@ -55,7 +55,7 @@ defmodule Granola.FoldersTest do
     end
   end
 
-  describe "stream/1" do
+  describe "stream/2" do
     test "emits all folders across pages", %{client: client} do
       page1 = %{
         "folders" => [
@@ -93,6 +93,32 @@ defmodule Granola.FoldersTest do
 
       folders = client |> Granola.Folders.stream() |> Enum.to_list()
       assert Enum.map(folders, & &1.id) == ["fol_aaaaaaaaaaaaaa", "fol_bbbbbbbbbbbbbb"]
+    end
+
+    test "sends page_size on every page and ignores a given cursor", %{client: client} do
+      test_pid = self()
+
+      Req.Test.stub(__MODULE__, fn conn ->
+        query = URI.decode_query(conn.query_string)
+        send(test_pid, {:query, query})
+        more? = query["cursor"] == nil
+
+        Req.Test.json(conn, %{
+          "folders" => [],
+          "hasMore" => more?,
+          "cursor" => if(more?, do: "cursor_abc")
+        })
+      end)
+
+      assert [] =
+               client
+               |> Granola.Folders.stream(page_size: 30, cursor: "ignored")
+               |> Enum.to_list()
+
+      assert_received {:query, first}
+      assert_received {:query, second}
+      assert first == %{"page_size" => "30"}
+      assert second == %{"page_size" => "30", "cursor" => "cursor_abc"}
     end
 
     test "stops when hasMore is true but no cursor is returned", %{client: client} do

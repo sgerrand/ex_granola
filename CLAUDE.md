@@ -26,7 +26,7 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 - `lib/granola/params.ex` — builds query params; encodes `Date`/`DateTime` as ISO 8601 in UTC and rejects `NaiveDateTime`
 - `lib/granola/notes.ex` — `list/2`, `get/3`, `stream/2`
 - `lib/granola/audit.ex` — `list/2`, `stream/2` for the workspace audit log (Enterprise, separate API key)
-- `lib/granola/folders.ex` — `list/2`, `stream/1`
+- `lib/granola/folders.ex` — `list/2`, `stream/2`
 - `lib/granola/webhook_endpoints.ex` — `create/2`, `list/1`, `update/3`, `delete/2`
 - `lib/granola/webhooks.ex` — receiving side: `verify_and_parse/4`, `verify/4`, `parse/1`, `event_types/0`
 - `lib/granola/webhooks/signature.ex` — Standard Webhooks HMAC-SHA256 verification (`verify/4`, `sign/4`); no HTTP, no `Client`

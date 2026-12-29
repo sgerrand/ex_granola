@@ -88,7 +88,9 @@ defmodule Granola.Audit do
   Returns a `Stream` that lazily pages through all audit events matching the
   given filters.
 
-  Accepts the same options as `list/2`, except `:cursor` and `:page_size`.
+  Accepts the same options as `list/2`, except `:cursor`. `:page_size` sets how
+  many events each request fetches. Pass `30`, the maximum, to make fewer requests
+  when reading many events.
 
   Events arrive newest first by `collected_at`. Bound long runs with
   `:occurred_after` and `:occurred_before` rather than streaming the whole
@@ -103,7 +105,7 @@ defmodule Granola.Audit do
   """
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(%Client{} = client, opts \\ []) do
-    base_opts = Keyword.drop(opts, [:cursor, :page_size])
+    base_opts = Keyword.delete(opts, :cursor)
 
     Paginator.stream(:events, fn page_opts ->
       list(client, Keyword.merge(base_opts, page_opts))
