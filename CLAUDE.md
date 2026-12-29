@@ -25,6 +25,7 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 - `lib/granola/client.ex` — `%Granola.Client{}` struct; wraps `Req.new/1` with base URL, bearer auth, and JSON decoding via `decoders: [json: &Jason.decode(&1, keys: keys)]`, where `keys` comes from the `:keys` option (`:atoms` default, `:strings` for open-ended payloads like audit events — atoms are never garbage collected)
 - `lib/granola/params.ex` — builds query params; encodes `Date`/`DateTime` as ISO 8601 in UTC and rejects `NaiveDateTime`
 - `lib/granola/notes.ex` — `list/2`, `get/3`, `stream/2`
+- `lib/granola/transcripts.ex` — `get/3`, `stream/3`; pages through one note's transcript
 - `lib/granola/audit.ex` — `list/2`, `stream/2` for the workspace audit log (Enterprise, separate API key)
 - `lib/granola/folders.ex` — `list/2`, `stream/2`
 - `lib/granola/webhook_endpoints.ex` — `create/2`, `list/1`, `update/3`, `delete/2`
@@ -42,6 +43,7 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 
 - `GET /v1/notes` — list notes with optional `created_before`, `created_after`, `updated_after`, `cursor`, `page_size` filters
 - `GET /v1/notes/{note_id}` — get a single note; pass `include: :transcript` for full transcript
+- `GET /v1/notes/{note_id}/transcript` — transcript in pages, with optional `from_time`, `cursor`, `page_size` (max 100); needed when get note returns `413`
 - `GET /v1/audit` — list audit events with optional `action`, `occurred_before`, `occurred_after`, `cursor`, `page_size` filters; ordered by `collected_at` newest first
 - `stream/2` — lazy `Stream` that auto-paginates via cursor
 - `GET /v1/folders` — list folders with optional `cursor`, `page_size`
