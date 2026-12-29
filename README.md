@@ -156,6 +156,19 @@ Each folder has `:id`, `:object`, `:name`, `:parent_folder_id` (`nil` for a
 top-level folder) and `:space_id` (`nil` if the folder is not in a space your key
 can access). `:space_id` can be missing, so read it with `folder[:space_id]`.
 
+### List spaces
+
+```elixir
+{:ok, result} = Granola.Spaces.list(client)
+
+for space <- result.spaces do
+  IO.puts("#{space.id} #{space.name}")
+end
+```
+
+Takes `:cursor` and `:page_size` (1–30, default 10). `Granola.Spaces.stream/2`
+pages through all of them lazily.
+
 ### Webhooks
 
 Webhooks tell your app when notes change, so you don't have to poll. They are
