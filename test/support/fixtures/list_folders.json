@@ -4,13 +4,15 @@
       "id": "fol_4y6LduVdwSKC27",
       "object": "folder",
       "name": "Top secret recipes",
-      "parent_folder_id": null
+      "parent_folder_id": null,
+      "space_id": "spa_8kTq2mWxLp4Rz7"
     },
     {
       "id": "fol_a74g2hvl98iUHG",
       "object": "folder",
       "name": "Yoghurt",
-      "parent_folder_id": "fol_4y6LduVdwSKC27"
+      "parent_folder_id": "fol_4y6LduVdwSKC27",
+      "space_id": null
     }
   ],
   "hasMore": false,
