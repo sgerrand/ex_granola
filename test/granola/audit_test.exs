@@ -84,6 +84,18 @@ defmodule Granola.AuditTest do
       assert {:ok, _} = Granola.Audit.list(client, created_after: ~D[2026-01-01])
     end
 
+    test "sends times as ISO 8601", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert URI.decode_query(conn.query_string) == %{
+                 "occurred_after" => "2026-01-27T15:30:00Z"
+               }
+
+        Req.Test.json(conn, Jason.decode!(fixture("list_audit_events.json")))
+      end)
+
+      assert {:ok, _} = Granola.Audit.list(client, occurred_after: ~U[2026-01-27 15:30:00Z])
+    end
+
     test "returns error tuple on non-200", %{client: client} do
       Req.Test.stub(__MODULE__, fn conn ->
         conn

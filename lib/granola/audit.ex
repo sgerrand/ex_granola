@@ -43,6 +43,7 @@ defmodule Granola.Audit do
 
   alias Granola.Client
   alias Granola.Paginator
+  alias Granola.Params
 
   @params [:action, :occurred_before, :occurred_after, :cursor, :page_size]
 
@@ -62,6 +63,9 @@ defmodule Granola.Audit do
     * `:cursor` - Pagination cursor from a previous response
     * `:page_size` - Number of results per page (1–30, default 10)
 
+  A `DateTime` in any time zone is converted to UTC. A `NaiveDateTime` raises
+  `ArgumentError`, because it has no time zone.
+
   ## Examples
 
       iex> client = Granola.new(api_key: "grn_xxx", keys: :strings)
@@ -71,7 +75,7 @@ defmodule Granola.Audit do
   """
   @spec list(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def list(%Client{req: req}, opts \\ []) do
-    params = Keyword.take(opts, @params)
+    params = Params.build(opts, @params)
 
     case Req.get(req, url: "/audit", params: params) do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
