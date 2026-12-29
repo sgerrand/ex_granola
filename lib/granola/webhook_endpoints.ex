@@ -10,6 +10,7 @@ defmodule Granola.WebhookEndpoints do
 
   alias Granola.Client
   alias Granola.ID
+  alias Granola.Params
 
   @create_fields [:url, :scopes, :events, :folder_ids]
   @update_fields [:url, :scopes, :events, :folder_ids, :enabled]
@@ -49,7 +50,7 @@ defmodule Granola.WebhookEndpoints do
   """
   @spec create(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def create(%Client{req: req}, opts) do
-    body = opts |> Keyword.take(@create_fields) |> Map.new()
+    body = opts |> Params.build(@create_fields) |> Map.new()
 
     req
     |> Req.post(url: "/webhook-endpoints", json: body)
@@ -110,7 +111,7 @@ defmodule Granola.WebhookEndpoints do
   """
   @spec update(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def update(%Client{req: req}, webhook_endpoint_id, opts) do
-    body = opts |> Keyword.take(@update_fields) |> Map.new()
+    body = opts |> Params.build(@update_fields) |> Map.new()
 
     req
     |> Req.patch(url: "/webhook-endpoints/#{ID.encode!(webhook_endpoint_id)}", json: body)

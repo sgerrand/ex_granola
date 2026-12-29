@@ -1,6 +1,8 @@
 defmodule Granola.NotesTest do
   use ExUnit.Case, async: true
 
+  import ExUnit.CaptureLog
+
   setup do
     client = Granola.new(api_key: "grn_test_key", plug: {Req.Test, __MODULE__})
     %{client: client}
@@ -110,6 +112,15 @@ defmodule Granola.NotesTest do
       assert first.speaker.name == "Oat Benson"
     end
 
+    test "sends no include param when it is nil", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert conn.query_string == ""
+        Req.Test.json(conn, Jason.decode!(fixture("get_note.json")))
+      end)
+
+      assert {:ok, _} = Granola.Notes.get(client, "not_1d3tmYTlCICgjy", include: nil)
+    end
+
     test "escapes the note ID", %{client: client} do
       Req.Test.stub(__MODULE__, fn conn ->
         assert conn.request_path == "/v1/notes/..%2Ffolders%3Fx%3D1"
@@ -195,6 +206,20 @@ defmodule Granola.NotesTest do
       assert_received {:query, second}
       assert first == %{"page_size" => "30"}
       assert second == %{"page_size" => "30", "cursor" => "cursor_abc"}
+    end
+
+    test "warns about an unknown option once, not on every page", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        more? = not (conn.query_string =~ "cursor=")
+        Req.Test.json(conn, %{notes: [], hasMore: more?, cursor: if(more?, do: "next")})
+      end)
+
+      log =
+        capture_log(fn ->
+          assert [] = client |> Granola.Notes.stream(created_afer: "x") |> Enum.to_list()
+        end)
+
+      assert [_before, _after] = String.split(log, "unknown options: [:created_afer]")
     end
 
     test "stops when hasMore is true but no cursor is returned", %{client: client} do

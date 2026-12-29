@@ -74,11 +74,7 @@ defmodule Granola.Notes do
   """
   @spec get(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
   def get(%Client{req: req}, note_id, opts \\ []) do
-    params =
-      case Keyword.get(opts, :include) do
-        nil -> []
-        value -> [include: value]
-      end
+    params = opts |> Params.build([:include]) |> Keyword.reject(fn {_, value} -> value == nil end)
 
     case Req.get(req, url: "/notes/#{ID.encode!(note_id)}", params: params) do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
@@ -103,7 +99,7 @@ defmodule Granola.Notes do
   """
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(%Client{} = client, opts \\ []) do
-    base_opts = Keyword.delete(opts, :cursor)
+    base_opts = opts |> Keyword.delete(:cursor) |> Params.build(@list_params)
 
     Paginator.stream(:notes, fn page_opts ->
       list(client, Keyword.merge(base_opts, page_opts))

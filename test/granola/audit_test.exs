@@ -1,6 +1,8 @@
 defmodule Granola.AuditTest do
   use ExUnit.Case, async: true
 
+  import ExUnit.CaptureLog
+
   setup do
     client = Granola.new(api_key: "grn_test_key", keys: :strings, plug: {Req.Test, __MODULE__})
     %{client: client}
@@ -81,7 +83,12 @@ defmodule Granola.AuditTest do
         Req.Test.json(conn, Jason.decode!(fixture("list_audit_events.json")))
       end)
 
-      assert {:ok, _} = Granola.Audit.list(client, created_after: ~D[2026-01-01])
+      log =
+        capture_log(fn ->
+          assert {:ok, _} = Granola.Audit.list(client, created_after: ~D[2026-01-01])
+        end)
+
+      assert log =~ "unknown options: [:created_after]"
     end
 
     test "sends times as ISO 8601", %{client: client} do
