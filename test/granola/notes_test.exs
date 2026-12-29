@@ -125,6 +125,32 @@ defmodule Granola.NotesTest do
       assert Enum.map(notes, & &1.id) == ["not_aaaaaaaaaaaaaa", "not_bbbbbbbbbbbbbb"]
     end
 
+    test "sends page_size on every page and ignores a given cursor", %{client: client} do
+      test_pid = self()
+
+      Req.Test.stub(__MODULE__, fn conn ->
+        query = URI.decode_query(conn.query_string)
+        send(test_pid, {:query, query})
+        more? = query["cursor"] == nil
+
+        Req.Test.json(conn, %{
+          "notes" => [],
+          "hasMore" => more?,
+          "cursor" => if(more?, do: "cursor_abc")
+        })
+      end)
+
+      assert [] =
+               client
+               |> Granola.Notes.stream(page_size: 30, cursor: "ignored")
+               |> Enum.to_list()
+
+      assert_received {:query, first}
+      assert_received {:query, second}
+      assert first == %{"page_size" => "30"}
+      assert second == %{"page_size" => "30", "cursor" => "cursor_abc"}
+    end
+
     test "stops when hasMore is true but no cursor is returned", %{client: client} do
       Req.Test.stub(__MODULE__, fn conn ->
         Req.Test.json(conn, %{
