@@ -69,7 +69,8 @@ Filter and paginate:
 ```
 
 Available filters: `:created_before`, `:created_after`, `:updated_after`,
-`:cursor`, `:page_size` (1–30, default 10).
+`:folder_id` (includes child folders), `:space_id`, `:cursor`, `:page_size`
+(1–30, default 10).
 
 ### Get a note
 
@@ -334,6 +335,9 @@ case Granola.Notes.get(client, id) do
   {:error, %Req.TransportError{} = err} -> {:network_error, err}
 end
 ```
+
+Options a function does not know are ignored, and a warning naming them is
+logged. Check your logs if a filter seems to have no effect.
 
 ## Testing
 

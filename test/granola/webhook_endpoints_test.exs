@@ -1,6 +1,8 @@
 defmodule Granola.WebhookEndpointsTest do
   use ExUnit.Case, async: true
 
+  import ExUnit.CaptureLog
+
   setup do
     client = Granola.new(api_key: "grn_test_key", plug: {Req.Test, __MODULE__})
     %{client: client}
@@ -76,12 +78,17 @@ defmodule Granola.WebhookEndpointsTest do
         |> Req.Test.json(Jason.decode!(fixture("create_webhook_endpoint.json")))
       end)
 
-      assert {:ok, _endpoint} =
-               Granola.WebhookEndpoints.create(client,
-                 url: "https://example.com/granola-webhooks",
-                 scopes: ["personal"],
-                 enabled: true
-               )
+      log =
+        capture_log(fn ->
+          assert {:ok, _endpoint} =
+                   Granola.WebhookEndpoints.create(client,
+                     url: "https://example.com/granola-webhooks",
+                     scopes: ["personal"],
+                     enabled: true
+                   )
+        end)
+
+      assert log =~ "unknown options: [:enabled]"
     end
 
     test "returns error tuple on 403", %{client: client} do

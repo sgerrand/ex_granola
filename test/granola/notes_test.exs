@@ -1,6 +1,8 @@
 defmodule Granola.NotesTest do
   use ExUnit.Case, async: true
 
+  import ExUnit.CaptureLog
+
   setup do
     client = Granola.new(api_key: "grn_test_key", plug: {Req.Test, __MODULE__})
     %{client: client}
@@ -33,6 +35,23 @@ defmodule Granola.NotesTest do
       end)
 
       assert {:ok, _} = Granola.Notes.list(client, page_size: 5, created_after: ~D[2026-01-01])
+    end
+
+    test "filters by folder and space", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert URI.decode_query(conn.query_string) == %{
+                 "folder_id" => "fol_4y6LduVdwSKC27",
+                 "space_id" => "spa_8kTq2mWxLp4Rz7"
+               }
+
+        Req.Test.json(conn, Jason.decode!(fixture("list_notes.json")))
+      end)
+
+      assert {:ok, _} =
+               Granola.Notes.list(client,
+                 folder_id: "fol_4y6LduVdwSKC27",
+                 space_id: "spa_8kTq2mWxLp4Rz7"
+               )
     end
 
     test "sends times as ISO 8601", %{client: client} do
@@ -91,6 +110,15 @@ defmodule Granola.NotesTest do
       assert first.speaker.source == "microphone"
       assert first.speaker.attribution == "me"
       assert first.speaker.name == "Oat Benson"
+    end
+
+    test "sends no include param when it is nil", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert conn.query_string == ""
+        Req.Test.json(conn, Jason.decode!(fixture("get_note.json")))
+      end)
+
+      assert {:ok, _} = Granola.Notes.get(client, "not_1d3tmYTlCICgjy", include: nil)
     end
 
     test "escapes the note ID", %{client: client} do
@@ -178,6 +206,20 @@ defmodule Granola.NotesTest do
       assert_received {:query, second}
       assert first == %{"page_size" => "30"}
       assert second == %{"page_size" => "30", "cursor" => "cursor_abc"}
+    end
+
+    test "warns about an unknown option once, not on every page", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        more? = not (conn.query_string =~ "cursor=")
+        Req.Test.json(conn, %{notes: [], hasMore: more?, cursor: if(more?, do: "next")})
+      end)
+
+      log =
+        capture_log(fn ->
+          assert [] = client |> Granola.Notes.stream(created_afer: "x") |> Enum.to_list()
+        end)
+
+      assert [_before, _after] = String.split(log, "unknown options: [:created_afer]")
     end
 
     test "stops when hasMore is true but no cursor is returned", %{client: client} do

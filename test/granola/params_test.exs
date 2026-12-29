@@ -1,10 +1,22 @@
 defmodule Granola.ParamsTest do
   use ExUnit.Case, async: true
 
+  import ExUnit.CaptureLog
+
   alias Granola.Params
 
-  test "keeps only the allowed options" do
-    assert Params.build([page_size: 5, nope: 1], [:page_size]) == [page_size: 5]
+  test "keeps only the allowed options and warns about the rest" do
+    log =
+      capture_log(fn ->
+        assert Params.build([page_size: 5, nope: "secret"], [:page_size]) == [page_size: 5]
+      end)
+
+    assert log =~ "unknown options: [:nope]. Expected only: [:page_size]"
+    refute log =~ "secret"
+  end
+
+  test "logs nothing when every option is allowed" do
+    assert capture_log(fn -> Params.build([page_size: 5], [:page_size]) end) == ""
   end
 
   test "encodes a Date" do
