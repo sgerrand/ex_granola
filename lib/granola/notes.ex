@@ -4,6 +4,7 @@ defmodule Granola.Notes do
   """
 
   alias Granola.Client
+  alias Granola.ID
   alias Granola.Paginator
   alias Granola.Params
 
@@ -43,6 +44,8 @@ defmodule Granola.Notes do
   @doc """
   Fetches a single note by ID.
 
+  Raises `ArgumentError` if the ID is empty.
+
   ## Options
 
     * `:include` - Set to `:transcript` to include the full meeting transcript
@@ -65,7 +68,7 @@ defmodule Granola.Notes do
         value -> [include: value]
       end
 
-    case Req.get(req, url: "/notes/#{note_id}", params: params) do
+    case Req.get(req, url: "/notes/#{ID.encode!(note_id)}", params: params) do
       {:ok, %{status: 200, body: body}} -> {:ok, body}
       {:ok, %{status: status, body: body}} -> {:error, {status, body}}
       {:error, reason} -> {:error, reason}

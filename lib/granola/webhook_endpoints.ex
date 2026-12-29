@@ -9,6 +9,7 @@ defmodule Granola.WebhookEndpoints do
   """
 
   alias Granola.Client
+  alias Granola.ID
 
   @create_fields [:url, :scopes, :events, :folder_ids]
   @update_fields [:url, :scopes, :events, :folder_ids, :enabled]
@@ -84,6 +85,8 @@ defmodule Granola.WebhookEndpoints do
   Only the fields you pass are changed. Lists replace their current value rather
   than being added to.
 
+  Raises `ArgumentError` if the ID is empty.
+
   ## Options
 
     * `:url` - A new HTTPS delivery URL.
@@ -110,7 +113,7 @@ defmodule Granola.WebhookEndpoints do
     body = opts |> Keyword.take(@update_fields) |> Map.new()
 
     req
-    |> Req.patch(url: "/webhook-endpoints/#{webhook_endpoint_id}", json: body)
+    |> Req.patch(url: "/webhook-endpoints/#{ID.encode!(webhook_endpoint_id)}", json: body)
     |> handle_response([200])
   end
 
@@ -118,6 +121,8 @@ defmodule Granola.WebhookEndpoints do
   Deletes a webhook endpoint.
 
   Deliveries stop immediately and the signing secret is invalidated.
+
+  Raises `ArgumentError` if the ID is empty.
 
   ## Examples
 
@@ -129,7 +134,7 @@ defmodule Granola.WebhookEndpoints do
   @spec delete(Client.t(), String.t()) :: {:ok, map()} | {:error, term()}
   def delete(%Client{req: req}, webhook_endpoint_id) do
     req
-    |> Req.delete(url: "/webhook-endpoints/#{webhook_endpoint_id}")
+    |> Req.delete(url: "/webhook-endpoints/#{ID.encode!(webhook_endpoint_id)}")
     |> handle_response([200])
   end
 

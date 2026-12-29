@@ -172,6 +172,21 @@ defmodule Granola.WebhookEndpointsTest do
                Granola.WebhookEndpoints.update(client, "whe_2mKr8fQxLp7Ta3", folder_ids: [])
     end
 
+    test "escapes the endpoint ID", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert conn.request_path == "/v1/webhook-endpoints/a%2Fb"
+        Req.Test.json(conn, %{"id" => "a/b"})
+      end)
+
+      assert {:ok, _} = Granola.WebhookEndpoints.update(client, "a/b", enabled: false)
+    end
+
+    test "raises on an empty endpoint ID", %{client: client} do
+      assert_raise ArgumentError, fn ->
+        Granola.WebhookEndpoints.update(client, "", enabled: false)
+      end
+    end
+
     test "returns error tuple on 403", %{client: client} do
       Req.Test.stub(__MODULE__, fn conn ->
         conn
@@ -201,6 +216,19 @@ defmodule Granola.WebhookEndpointsTest do
 
       assert {:ok, result} = Granola.WebhookEndpoints.delete(client, "whe_2mKr8fQxLp7Ta3")
       assert result.deleted == true
+    end
+
+    test "escapes the endpoint ID", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert conn.request_path == "/v1/webhook-endpoints/a%2Fb"
+        Req.Test.json(conn, %{"id" => "a/b"})
+      end)
+
+      assert {:ok, _} = Granola.WebhookEndpoints.delete(client, "a/b")
+    end
+
+    test "raises on an empty endpoint ID", %{client: client} do
+      assert_raise ArgumentError, fn -> Granola.WebhookEndpoints.delete(client, "") end
     end
 
     test "returns error tuple on 404", %{client: client} do
