@@ -76,15 +76,25 @@ Available filters: `:created_before`, `:created_after`, `:updated_after`,
 ```elixir
 {:ok, note} = Granola.Notes.get(client, "not_1d3tmYTlCICgjy")
 
-note.id               # "not_1d3tmYTlCICgjy"
-note.title            # "Quarterly yoghurt budget review"
-note.summary_text     # plain text summary
-note.summary_markdown # markdown summary
-note.owner            # %{name: "...", email: "..."}
-note.attendees        # list of %{name, email}
-note.calendar_event   # associated calendar event or nil
-note.web_url          # link to note in Granola web app
+note.id                     # "not_1d3tmYTlCICgjy"
+note.title                  # "Quarterly yoghurt budget review"
+note.summary_text           # plain text summary
+note.summary_markdown       # markdown summary
+note.owner                  # %{name: "...", email: "..."}
+note.attendees              # list of %{name, email}
+note.calendar_event         # associated calendar event or nil
+note.web_url                # link to note in Granola web app
+note.attachments            # photos and screenshots, each with a download :url
+note.folder_membership      # folders the note is in
+note.private_notes_text     # the owner's own notes, or nil
+note.private_notes_markdown # the same in markdown, or nil
+note.deleted_at             # when the note was deleted, or nil
 ```
+
+Private notes are only returned when the API key belongs to the person who
+created the note. Anyone with an attachment `:url` can open it, so treat it as
+sensitive. When an attachment has `:url_expires_at`, fetch the note again after
+that time to get a new link.
 
 Request the full transcript:
 
@@ -96,8 +106,21 @@ for segment <- note.transcript do
 end
 ```
 
-Each transcript segment has `:speaker` (with `:source` of `"microphone"` or
-`"speaker"`), `:text`, `:start_time`, and `:end_time`.
+Each transcript segment has `:speaker`, `:text`, `:start_time` and `:end_time`.
+
+`:speaker` always has a `:source` of `"microphone"` or `"speaker"`. It can also
+have these keys, which are left out when Granola does not know the answer:
+
+- `:attribution` — `"me"` for the note's owner, `"them"` for anyone else
+- `:name` — the speaker's name
+- `:diarization_label` — a label such as `"Speaker A"`, on phone and watch
+  recordings
+
+Use `segment.speaker[:name]` rather than `segment.speaker.name` for these, as a
+missing key raises.
+
+`note.transcript` is `nil` if a workspace admin has turned off transcript access.
+A transcript that is too large to send returns a 413 error.
 
 > Notes without a generated AI summary return a 404 error.
 
@@ -127,8 +150,9 @@ end
 Takes `:cursor` and `:page_size` (1–30, default 10). `Granola.Folders.stream/1`
 pages through all of them lazily.
 
-Each folder has `:id`, `:object`, `:name` and `:parent_folder_id` (`nil` for a
-top-level folder).
+Each folder has `:id`, `:object`, `:name`, `:parent_folder_id` (`nil` for a
+top-level folder) and `:space_id` (`nil` if the folder is not in a space your key
+can access). `:space_id` can be missing, so read it with `folder[:space_id]`.
 
 ### Webhooks
 
