@@ -78,6 +78,20 @@ defmodule Granola.NotesTest do
       assert first.speaker.source == "microphone"
     end
 
+    test "escapes the note ID", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert conn.request_path == "/v1/notes/..%2Ffolders%3Fx%3D1"
+        assert conn.query_string == ""
+        Req.Test.json(conn, Jason.decode!(fixture("get_note.json")))
+      end)
+
+      assert {:ok, _note} = Granola.Notes.get(client, "../folders?x=1")
+    end
+
+    test "raises on an empty note ID", %{client: client} do
+      assert_raise ArgumentError, fn -> Granola.Notes.get(client, "") end
+    end
+
     test "returns error tuple on 404", %{client: client} do
       Req.Test.stub(__MODULE__, fn conn ->
         conn
