@@ -1,0 +1,29 @@
+{
+  "notes": [
+    {
+      "id": "not_1d3tmYTlCICgjy",
+      "object": "note",
+      "title": "Quarterly yoghurt budget review",
+      "owner": {
+        "name": "Oat Benson",
+        "email": "oat@granola.ai"
+      },
+      "created_at": "2026-01-27T15:30:00Z",
+      "updated_at": "2026-01-27T16:45:00Z",
+      "deleted_at": null,
+      "meeting_at": "2026-01-27T15:30:00Z",
+      "passages": [
+        {
+          "text": "so the pricing for the Greek range goes up in January",
+          "start_time": "2026-01-27T15:42:10Z",
+          "matched_keywords": [
+            "pricing"
+          ]
+        }
+      ]
+    }
+  ],
+  "hasMore": false,
+  "cursor": null,
+  "completion_status": "exhausted"
+}
