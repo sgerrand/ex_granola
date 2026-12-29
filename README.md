@@ -112,7 +112,8 @@ Granola.Notes.stream(client, created_after: ~D[2026-01-01])
 |> Stream.run()
 ```
 
-Accepts the same filter options as `list/2`, except `:cursor` and `:page_size`.
+Accepts the same options as `list/2`, except `:cursor`. Pass `page_size: 30`, the
+maximum, to make fewer requests when reading many notes.
 
 ### List folders
 
@@ -124,7 +125,7 @@ for folder <- result.folders do
 end
 ```
 
-Takes `:cursor` and `:page_size` (1–30, default 10). `Granola.Folders.stream/1`
+Takes `:cursor` and `:page_size` (1–30, default 10). `Granola.Folders.stream/2`
 pages through all of them lazily.
 
 Each folder has `:id`, `:object`, `:name` and `:parent_folder_id` (`nil` for a
