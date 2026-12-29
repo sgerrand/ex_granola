@@ -35,6 +35,23 @@ defmodule Granola.NotesTest do
       assert {:ok, _} = Granola.Notes.list(client, page_size: 5, created_after: ~D[2026-01-01])
     end
 
+    test "filters by folder and space", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert URI.decode_query(conn.query_string) == %{
+                 "folder_id" => "fol_4y6LduVdwSKC27",
+                 "space_id" => "spa_8kTq2mWxLp4Rz7"
+               }
+
+        Req.Test.json(conn, Jason.decode!(fixture("list_notes.json")))
+      end)
+
+      assert {:ok, _} =
+               Granola.Notes.list(client,
+                 folder_id: "fol_4y6LduVdwSKC27",
+                 space_id: "spa_8kTq2mWxLp4Rz7"
+               )
+    end
+
     test "sends times as ISO 8601", %{client: client} do
       Req.Test.stub(__MODULE__, fn conn ->
         assert URI.decode_query(conn.query_string) == %{"created_after" => "2026-01-27T15:30:00Z"}
