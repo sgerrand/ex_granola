@@ -45,6 +45,16 @@ defmodule Granola.TranscriptsTest do
                )
     end
 
+    test "sends a from_time string as is", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert URI.decode_query(conn.query_string) == %{"from_time" => "2026-01-27T15:42:10Z"}
+        Req.Test.json(conn, fixture("get_transcript.json"))
+      end)
+
+      assert {:ok, _} =
+               Granola.Transcripts.get(client, @note_id, from_time: "2026-01-27T15:42:10Z")
+    end
+
     test "escapes the note ID", %{client: client} do
       Req.Test.stub(__MODULE__, fn conn ->
         assert conn.request_path == "/v1/notes/a%2Fb/transcript"

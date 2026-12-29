@@ -24,9 +24,11 @@ defmodule Granola.Transcripts do
 
   ## Options
 
-    * `:from_time` - Start at the first item that ends after this `DateTime`.
-      Only affects the first page: the API ignores it when `:cursor` is set. A
-      recording with no timings always starts from the beginning.
+    * `:from_time` - Start at the first item that ends after this time. Takes a
+      `DateTime` or an ISO 8601 string in UTC, such as the `start_time` of a
+      passage from `Granola.Search.transcripts/2`. Only affects the first page:
+      the API ignores it when `:cursor` is set. A recording with no timings
+      always starts from the beginning.
     * `:cursor` - Pagination cursor from a previous response
     * `:page_size` - Number of items per page (1-100, default 50)
 

@@ -89,9 +89,13 @@ defmodule Granola.Search do
   @doc """
   Searches the words spoken in meetings.
 
-  Each note in the result has `passages`: up to two short excerpts. Pass a
-  passage's `start_time` as `from_time` to the get transcript endpoint to read on
-  from there. It is `nil` when the time is not known.
+  Each note in the result has `passages`: up to two short excerpts. To read on
+  from an excerpt, pass its `start_time` to `Granola.Transcripts.stream/3`:
+
+      Granola.Transcripts.stream(client, note.id, from_time: passage.start_time)
+
+  `start_time` is `nil` when the time is not known. Leave out `:from_time` then,
+  to read from the beginning.
 
   Returns a `403` error if a workspace admin has turned off transcript access
   over the API.
