@@ -29,8 +29,8 @@ end
 client = Granola.new(api_key: "grn_YOUR_API_KEY")
 ```
 
-API keys can be created in Granola under **Settings → API** (Business/Enterprise
-plans).
+API keys can be created in Granola under **Connect → Personal API keys**
+(Business/Enterprise plans).
 
 The audit log uses a separate key, so create a second client for it. See
 [Audit log](#audit-log).
@@ -235,8 +235,8 @@ to what's there. If you didn't create an endpoint you can only change
 ### Audit log
 
 `Granola.Audit` reads the workspace audit log. This is an Enterprise feature
-with its own key, created by a workspace admin under **Settings → Connectors →
-Audit API keys** (max 5 per workspace). An audit key is read-only and cannot
+with its own key, created by a workspace admin under **Connect → Audit API
+keys** (max 5 per workspace). An audit key is read-only and cannot
 reach notes, so use a separate client:
 
 ```elixir

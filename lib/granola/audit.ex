@@ -3,9 +3,9 @@ defmodule Granola.Audit do
   Functions for reading the workspace audit log.
 
   The audit log is an Enterprise feature and uses its own API key, created by a
-  workspace admin under **Settings → Connectors → Audit API keys**. An audit key
+  workspace admin under **Connect → Audit API keys**. An audit key
   is read-only and cannot reach notes, folders, spaces or webhooks, so a key made
-  under **Settings → API** will not work here.
+  under **Connect → Personal API keys** will not work here.
 
       client = Granola.new(api_key: "grn_YOUR_AUDIT_API_KEY", keys: :strings)
       {:ok, result} = Granola.Audit.list(client, action: "workspace")
