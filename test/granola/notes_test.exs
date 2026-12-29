@@ -73,6 +73,10 @@ defmodule Granola.NotesTest do
       assert note.id == "not_1d3tmYTlCICgjy"
       assert note.summary_text =~ "success"
       assert note.transcript == nil
+      assert note.deleted_at == nil
+      assert note.private_notes_text =~ "dairy"
+      assert [%{type: "photo", url: "https://" <> _}] = note.attachments
+      assert [%{space_id: "spa_8kTq2mWxLp4Rz7"}] = note.folder_membership
     end
 
     test "returns transcript when requested", %{client: client} do
@@ -85,6 +89,8 @@ defmodule Granola.NotesTest do
       assert [first | _] = note.transcript
       assert first.text == "Let's get started."
       assert first.speaker.source == "microphone"
+      assert first.speaker.attribution == "me"
+      assert first.speaker.name == "Oat Benson"
     end
 
     test "escapes the note ID", %{client: client} do

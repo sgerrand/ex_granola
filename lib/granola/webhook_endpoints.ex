@@ -3,7 +3,7 @@ defmodule Granola.WebhookEndpoints do
   Manage the HTTPS endpoints Granola delivers webhook events to.
 
   Webhooks are available on Business and Enterprise plans. Endpoints can also be
-  managed in the Granola app under **Settings -> Connectors -> Webhooks**.
+  managed in the Granola app under **Connect -> Webhooks**.
 
   To verify and handle the deliveries themselves, see `Granola.Webhooks`.
   """
