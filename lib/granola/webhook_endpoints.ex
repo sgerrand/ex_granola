@@ -11,6 +11,7 @@ defmodule Granola.WebhookEndpoints do
   alias Granola.Client
   alias Granola.ID
   alias Granola.Params
+  alias Granola.Response
 
   @create_fields [:url, :scopes, :events, :folder_ids]
   @update_fields [:url, :scopes, :events, :folder_ids, :enabled]
@@ -48,13 +49,13 @@ defmodule Granola.WebhookEndpoints do
       {:ok, %{id: "whe_2mKr8fQxLp7Ta3", signing_secret: "whsec_...", ...}}
 
   """
-  @spec create(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec create(Client.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def create(%Client{req: req}, opts) do
     body = opts |> Params.build(@create_fields) |> Map.new()
 
     req
     |> Req.post(url: "/webhook-endpoints", json: body)
-    |> handle_response([200, 201])
+    |> Response.handle([200, 201])
   end
 
   @doc """
@@ -73,11 +74,11 @@ defmodule Granola.WebhookEndpoints do
       {:ok, %{webhook_endpoints: [%{id: "whe_2mKr8fQxLp7Ta3", enabled: true, ...}]}}
 
   """
-  @spec list(Client.t()) :: {:ok, map()} | {:error, term()}
+  @spec list(Client.t()) :: {:ok, map()} | {:error, Exception.t()}
   def list(%Client{req: req}) do
     req
     |> Req.get(url: "/webhook-endpoints")
-    |> handle_response([200])
+    |> Response.handle()
   end
 
   @doc """
@@ -109,13 +110,13 @@ defmodule Granola.WebhookEndpoints do
       {:ok, %{id: "whe_2mKr8fQxLp7Ta3", enabled: false, ...}}
 
   """
-  @spec update(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec update(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def update(%Client{req: req}, webhook_endpoint_id, opts) do
     body = opts |> Params.build(@update_fields) |> Map.new()
 
     req
     |> Req.patch(url: "/webhook-endpoints/#{ID.encode!(webhook_endpoint_id)}", json: body)
-    |> handle_response([200])
+    |> Response.handle()
   end
 
   @doc """
@@ -132,16 +133,10 @@ defmodule Granola.WebhookEndpoints do
       {:ok, %{id: "whe_2mKr8fQxLp7Ta3", object: "webhook_endpoint", deleted: true}}
 
   """
-  @spec delete(Client.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec delete(Client.t(), String.t()) :: {:ok, map()} | {:error, Exception.t()}
   def delete(%Client{req: req}, webhook_endpoint_id) do
     req
     |> Req.delete(url: "/webhook-endpoints/#{ID.encode!(webhook_endpoint_id)}")
-    |> handle_response([200])
+    |> Response.handle()
   end
-
-  defp handle_response({:ok, %{status: status, body: body}}, expected) do
-    if status in expected, do: {:ok, body}, else: {:error, {status, body}}
-  end
-
-  defp handle_response({:error, reason}, _expected), do: {:error, reason}
 end

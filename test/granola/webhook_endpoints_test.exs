@@ -98,7 +98,7 @@ defmodule Granola.WebhookEndpointsTest do
         |> Req.Test.json(%{error: "Forbidden"})
       end)
 
-      assert {:error, {403, _body}} =
+      assert {:error, %Granola.Error{status: 403}} =
                Granola.WebhookEndpoints.create(client,
                  url: "https://example.com/granola-webhooks",
                  scopes: ["personal"]
@@ -141,7 +141,7 @@ defmodule Granola.WebhookEndpointsTest do
         |> Req.Test.json(%{error: "Not found"})
       end)
 
-      assert {:error, {404, _body}} = Granola.WebhookEndpoints.list(client)
+      assert {:error, %Granola.Error{status: 404}} = Granola.WebhookEndpoints.list(client)
     end
   end
 
@@ -201,7 +201,7 @@ defmodule Granola.WebhookEndpointsTest do
         |> Req.Test.json(%{error: "Forbidden"})
       end)
 
-      assert {:error, {403, _body}} =
+      assert {:error, %Granola.Error{status: 403}} =
                Granola.WebhookEndpoints.update(client, "whe_2mKr8fQxLp7Ta3",
                  url: "https://example.com/new"
                )
@@ -245,7 +245,7 @@ defmodule Granola.WebhookEndpointsTest do
         |> Req.Test.json(%{error: "Not found"})
       end)
 
-      assert {:error, {404, _body}} =
+      assert {:error, %Granola.Error{status: 404}} =
                Granola.WebhookEndpoints.delete(client, "whe_2mKr8fQxLp7Ta3")
     end
 

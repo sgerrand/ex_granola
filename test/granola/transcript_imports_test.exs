@@ -83,7 +83,8 @@ defmodule Granola.TranscriptImportsTest do
         conn |> Plug.Conn.put_status(409) |> Req.Test.json(%{code: "CONFLICT"})
       end)
 
-      assert {:error, {409, %{code: "CONFLICT"}}} = TranscriptImports.create(client, @required)
+      assert {:error, %Granola.Error{status: 409, code: "CONFLICT"}} =
+               TranscriptImports.create(client, @required)
     end
 
     test "returns error tuple on transport error", %{client: client} do
@@ -120,7 +121,8 @@ defmodule Granola.TranscriptImportsTest do
         conn |> Plug.Conn.put_status(404) |> Req.Test.json(%{code: "NOT_FOUND"})
       end)
 
-      assert {:error, {404, %{code: "NOT_FOUND"}}} = TranscriptImports.get(client, @note_id)
+      assert {:error, %Granola.Error{status: 404, code: "NOT_FOUND"}} =
+               TranscriptImports.get(client, @note_id)
     end
   end
 end

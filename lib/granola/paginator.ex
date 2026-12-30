@@ -18,7 +18,7 @@ defmodule Granola.Paginator do
   Mirrors the error handling of the list functions by throwing the
   `{:error, reason}` tuple, since a `Stream` cannot return one.
   """
-  @spec stream(atom(), (keyword() -> {:ok, map()} | {:error, term()})) :: Enumerable.t()
+  @spec stream(atom(), (keyword() -> {:ok, map()} | {:error, Exception.t()})) :: Enumerable.t()
   def stream(key, fetch) when is_atom(key) and is_function(fetch, 1) do
     Stream.resource(
       fn -> nil end,

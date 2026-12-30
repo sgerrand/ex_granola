@@ -110,7 +110,7 @@ defmodule Granola.AuditTest do
         |> Req.Test.json(%{error: "Unauthorized - Invalid API key"})
       end)
 
-      assert {:error, {401, _body}} = Granola.Audit.list(client)
+      assert {:error, %Granola.Error{status: 401}} = Granola.Audit.list(client)
     end
 
     test "returns error tuple on transport error", %{client: client} do

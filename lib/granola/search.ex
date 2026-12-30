@@ -31,6 +31,7 @@ defmodule Granola.Search do
   alias Granola.Client
   alias Granola.Paginator
   alias Granola.Params
+  alias Granola.Response
 
   require Logger
 
@@ -81,7 +82,7 @@ defmodule Granola.Search do
       {:ok, %{notes: [...], hasMore: false, cursor: nil, completion_status: "exhausted"}}
 
   """
-  @spec notes(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec notes(Client.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def notes(%Client{} = client, opts \\ []) do
     search(client, "/notes/search", Params.build(opts, @notes_params))
   end
@@ -117,7 +118,7 @@ defmodule Granola.Search do
       {:ok, %{notes: [%{passages: [%{text: "...", ...}], ...}], hasMore: false, ...}}
 
   """
-  @spec transcripts(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec transcripts(Client.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def transcripts(%Client{} = client, opts) do
     search(client, "/notes/transcripts/search", Params.build(opts, @transcripts_params))
   end
@@ -157,11 +158,9 @@ defmodule Granola.Search do
   end
 
   defp search(%Client{req: req}, url, params) do
-    case Req.post(req, url: url, json: body(params)) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
-      {:error, reason} -> {:error, reason}
-    end
+    req
+    |> Req.post(url: url, json: body(params))
+    |> Response.handle()
   end
 
   defp body(params) do

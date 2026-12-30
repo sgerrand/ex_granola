@@ -441,13 +441,19 @@ Things to know before you build on this:
 
 ### Error handling
 
-All functions return `{:ok, result}` on success or `{:error, reason}` on failure:
+All functions that call the API return `{:ok, result}` on success or
+`{:error, exception}` on failure.
+
+A `Granola.Error` is an error response from Granola. It has the `status`,
+`code`, `message`, `details`, `request_id` and whole `body` of the response. See
+the [list of codes](https://docs.granola.ai/introduction#errors), and quote the
+`request_id` if you contact Granola support.
 
 ```elixir
 case Granola.Notes.get(client, id) do
   {:ok, note} -> note
-  {:error, {404, _body}} -> :not_found
-  {:error, {401, _body}} -> :unauthorized
+  {:error, %Granola.Error{status: 404}} -> :not_found
+  {:error, %Granola.Error{code: "INVALID_API_KEY"}} -> :unauthorized
   {:error, %Req.TransportError{} = err} -> {:network_error, err}
 end
 ```

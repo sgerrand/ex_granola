@@ -43,7 +43,7 @@ defmodule Granola.FoldersTest do
         |> Req.Test.json(%{error: "Unauthorized - Invalid API key"})
       end)
 
-      assert {:error, {401, _body}} = Granola.Folders.list(client)
+      assert {:error, %Granola.Error{status: 401}} = Granola.Folders.list(client)
     end
 
     test "returns error tuple on transport error", %{client: client} do

@@ -70,7 +70,7 @@ defmodule Granola.NotesTest do
         |> Req.Test.json(%{error: "Unauthorized - Invalid API key"})
       end)
 
-      assert {:error, {401, _body}} = Granola.Notes.list(client)
+      assert {:error, %Granola.Error{status: 401}} = Granola.Notes.list(client)
     end
 
     test "returns error tuple on transport error", %{client: client} do
@@ -142,7 +142,8 @@ defmodule Granola.NotesTest do
         |> Req.Test.json(%{error: "Not found"})
       end)
 
-      assert {:error, {404, _body}} = Granola.Notes.get(client, "not_1d3tmYTlCICgjy")
+      assert {:error, %Granola.Error{status: 404}} =
+               Granola.Notes.get(client, "not_1d3tmYTlCICgjy")
     end
 
     test "returns error tuple on transport error", %{client: client} do
@@ -282,7 +283,7 @@ defmodule Granola.NotesTest do
           conn |> Plug.Conn.put_status(403) |> Req.Test.json(%{code: "FORBIDDEN"})
         end)
 
-        assert {:error, {403, %{code: "FORBIDDEN"}}} =
+        assert {:error, %Granola.Error{status: 403, code: "FORBIDDEN"}} =
                  apply(Granola.Notes, unquote(fun), [client, "not_a"])
 
         Req.Test.stub(__MODULE__, &Req.Test.transport_error(&1, :econnrefused))

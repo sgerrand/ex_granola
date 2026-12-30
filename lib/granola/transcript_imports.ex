@@ -15,6 +15,7 @@ defmodule Granola.TranscriptImports do
   alias Granola.Client
   alias Granola.ID
   alias Granola.Params
+  alias Granola.Response
 
   @create_fields [
     :title,
@@ -83,13 +84,13 @@ defmodule Granola.TranscriptImports do
       {:ok, %{note_id: "not_...", status: "generating_summary", outcome: "imported", error: nil}}
 
   """
-  @spec create(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec create(Client.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def create(%Client{req: req}, opts) do
     body = opts |> Params.build(@create_fields) |> Map.new()
 
     req
     |> Req.post(url: "/transcript-imports", json: body)
-    |> handle_response([200, 201])
+    |> Response.handle([200, 201])
   end
 
   @doc """
@@ -110,16 +111,10 @@ defmodule Granola.TranscriptImports do
       {:ok, %{note_id: "not_1d3tmYTlCICgjy", status: "completed", error: nil}}
 
   """
-  @spec get(Client.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec get(Client.t(), String.t()) :: {:ok, map()} | {:error, Exception.t()}
   def get(%Client{req: req}, note_id) do
     req
     |> Req.get(url: "/transcript-imports/#{ID.encode!(note_id)}")
-    |> handle_response([200])
+    |> Response.handle()
   end
-
-  defp handle_response({:ok, %{status: status, body: body}}, expected) do
-    if status in expected, do: {:ok, body}, else: {:error, {status, body}}
-  end
-
-  defp handle_response({:error, reason}, _expected), do: {:error, reason}
 end

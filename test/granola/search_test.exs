@@ -80,7 +80,8 @@ defmodule Granola.SearchTest do
         conn |> Plug.Conn.put_status(400) |> Req.Test.json(%{code: "VALIDATION_ERROR"})
       end)
 
-      assert {:error, {400, %{code: "VALIDATION_ERROR"}}} = Search.notes(client, keywords: [])
+      assert {:error, %Granola.Error{status: 400, code: "VALIDATION_ERROR"}} =
+               Search.notes(client, keywords: [])
     end
 
     test "returns error tuple on transport error", %{client: client} do
