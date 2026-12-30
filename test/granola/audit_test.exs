@@ -1,8 +1,6 @@
 defmodule Granola.AuditTest do
   use ExUnit.Case, async: true
 
-  import ExUnit.CaptureLog
-
   setup do
     client = Granola.new(api_key: "grn_test_key", keys: :strings, plug: {Req.Test, __MODULE__})
     %{client: client}
@@ -77,18 +75,10 @@ defmodule Granola.AuditTest do
                )
     end
 
-    test "ignores unsupported options", %{client: client} do
-      Req.Test.stub(__MODULE__, fn conn ->
-        assert conn.query_string == ""
-        Req.Test.json(conn, Jason.decode!(fixture("list_audit_events.json")))
-      end)
-
-      log =
-        capture_log(fn ->
-          assert {:ok, _} = Granola.Audit.list(client, created_after: ~D[2026-01-01])
-        end)
-
-      assert log =~ "unknown options: [:created_after]"
+    test "raises for an unknown option", %{client: client} do
+      assert_raise ArgumentError, ~r/unknown options: \[:created_after\]/, fn ->
+        Granola.Audit.list(client, created_after: ~D[2026-01-01])
+      end
     end
 
     test "sends times as ISO 8601", %{client: client} do
@@ -190,7 +180,7 @@ defmodule Granola.AuditTest do
                Granola.Audit.stream(client, action: "auth") |> Enum.to_list()
     end
 
-    test "sends page_size on every page and ignores a given cursor", %{client: client} do
+    test "sends page_size on every page", %{client: client} do
       test_pid = self()
 
       Req.Test.stub(__MODULE__, fn conn ->
@@ -207,7 +197,7 @@ defmodule Granola.AuditTest do
 
       assert [] =
                client
-               |> Granola.Audit.stream(page_size: 30, cursor: "ignored")
+               |> Granola.Audit.stream(page_size: 30)
                |> Enum.to_list()
 
       assert_received {:query, first}

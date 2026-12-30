@@ -57,7 +57,7 @@ defmodule Granola.SpacesTest do
       end
     end)
 
-    spaces = client |> Granola.Spaces.stream(page_size: 1, cursor: "ignored") |> Enum.to_list()
+    spaces = client |> Granola.Spaces.stream(page_size: 1) |> Enum.to_list()
     assert Enum.map(spaces, & &1.id) == ["spa_a", "spa_b"]
   end
 end

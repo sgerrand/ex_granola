@@ -1,25 +1,19 @@
 defmodule Granola.ParamsTest do
   use ExUnit.Case, async: true
 
-  import ExUnit.CaptureLog
-
   alias Granola.Params
 
-  test "keeps only the allowed options and warns about the rest" do
-    log =
-      capture_log(fn ->
-        assert Params.build([page_size: 5, nope: "secret"], [:page_size]) == [page_size: 5]
-      end)
-
-    assert log =~ "unknown options: [:nope]. Expected only: [:page_size]"
-    refute log =~ "secret"
+  test "keeps the allowed options" do
+    assert Params.build([page_size: 5], [:page_size, :cursor]) == [page_size: 5]
   end
 
-  test "logs nothing when every option is allowed" do
-    # Other tests run at the same time and their logs are captured too, so look
-    # for this warning rather than an empty log.
-    refute capture_log(fn -> Params.build([page_size: 5], [:page_size]) end) =~
-             "Expected only: [:page_size]"
+  test "raises for any other option, without showing its value" do
+    error =
+      assert_raise ArgumentError, fn ->
+        Params.build([page_size: 5, nope: "secret"], [:page_size])
+      end
+
+    assert error.message == "unknown options: [:nope]. Expected only: [:page_size]"
   end
 
   test "encodes a Date" do

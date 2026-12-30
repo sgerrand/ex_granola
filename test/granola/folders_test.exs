@@ -95,7 +95,7 @@ defmodule Granola.FoldersTest do
       assert Enum.map(folders, & &1.id) == ["fol_aaaaaaaaaaaaaa", "fol_bbbbbbbbbbbbbb"]
     end
 
-    test "sends page_size on every page and ignores a given cursor", %{client: client} do
+    test "sends page_size on every page", %{client: client} do
       test_pid = self()
 
       Req.Test.stub(__MODULE__, fn conn ->
@@ -112,7 +112,7 @@ defmodule Granola.FoldersTest do
 
       assert [] =
                client
-               |> Granola.Folders.stream(page_size: 30, cursor: "ignored")
+               |> Granola.Folders.stream(page_size: 30)
                |> Enum.to_list()
 
       assert_received {:query, first}

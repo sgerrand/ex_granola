@@ -126,7 +126,7 @@ defmodule Granola.SearchTest do
           Req.Test.json(conn, page)
         end)
 
-        opts = [keywords: ["a"], page_size: 1, cursor: "ignored"]
+        opts = [keywords: ["a"], page_size: 1]
         notes = apply(Search, unquote(fun), [client, opts]) |> Enum.to_list()
         assert Enum.map(notes, & &1.id) == ["not_a", "not_b"]
       end

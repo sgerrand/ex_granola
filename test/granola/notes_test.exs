@@ -1,8 +1,6 @@
 defmodule Granola.NotesTest do
   use ExUnit.Case, async: true
 
-  import ExUnit.CaptureLog
-
   setup do
     client = Granola.new(api_key: "grn_test_key", plug: {Req.Test, __MODULE__})
     %{client: client}
@@ -182,7 +180,7 @@ defmodule Granola.NotesTest do
       assert Enum.map(notes, & &1.id) == ["not_aaaaaaaaaaaaaa", "not_bbbbbbbbbbbbbb"]
     end
 
-    test "sends page_size on every page and ignores a given cursor", %{client: client} do
+    test "sends page_size on every page", %{client: client} do
       test_pid = self()
 
       Req.Test.stub(__MODULE__, fn conn ->
@@ -199,7 +197,7 @@ defmodule Granola.NotesTest do
 
       assert [] =
                client
-               |> Granola.Notes.stream(page_size: 30, cursor: "ignored")
+               |> Granola.Notes.stream(page_size: 30)
                |> Enum.to_list()
 
       assert_received {:query, first}
@@ -208,18 +206,16 @@ defmodule Granola.NotesTest do
       assert second == %{"page_size" => "30", "cursor" => "cursor_abc"}
     end
 
-    test "warns about an unknown option once, not on every page", %{client: client} do
-      Req.Test.stub(__MODULE__, fn conn ->
-        more? = not (conn.query_string =~ "cursor=")
-        Req.Test.json(conn, %{notes: [], hasMore: more?, cursor: if(more?, do: "next")})
-      end)
+    test "raises for an unknown option before making a request", %{client: client} do
+      assert_raise ArgumentError, ~r/unknown options: \[:created_afer\]/, fn ->
+        Granola.Notes.stream(client, created_afer: ~D[2026-01-01])
+      end
+    end
 
-      log =
-        capture_log(fn ->
-          assert [] = client |> Granola.Notes.stream(created_afer: "x") |> Enum.to_list()
-        end)
-
-      assert [_before, _after] = String.split(log, "unknown options: [:created_afer]")
+    test "raises if given a cursor", %{client: client} do
+      assert_raise ArgumentError, ~r/unknown options: \[:cursor\]/, fn ->
+        Granola.Notes.stream(client, cursor: "cursor_abc")
+      end
     end
 
     test "stops when hasMore is true but no cursor is returned", %{client: client} do

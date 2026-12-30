@@ -49,7 +49,7 @@ defmodule Granola.Spaces do
   """
   @spec stream(Client.t(), keyword()) :: Enumerable.t()
   def stream(%Client{} = client, opts \\ []) do
-    base_opts = opts |> Keyword.delete(:cursor) |> Params.build(@params)
+    base_opts = Params.build(opts, @params -- [:cursor])
 
     Paginator.stream(:spaces, fn page_opts ->
       list(client, Keyword.merge(base_opts, page_opts))

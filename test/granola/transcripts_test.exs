@@ -96,7 +96,7 @@ defmodule Granola.TranscriptsTest do
       end
     end)
 
-    opts = [page_size: 1, from_time: ~U[2026-01-27 15:42:10Z], cursor: "ignored"]
+    opts = [page_size: 1, from_time: ~U[2026-01-27 15:42:10Z]]
     items = client |> Granola.Transcripts.stream(@note_id, opts) |> Enum.to_list()
     assert Enum.map(items, & &1.text) == ["a", "b"]
   end
