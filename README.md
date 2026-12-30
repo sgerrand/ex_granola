@@ -154,6 +154,40 @@ Granola.Notes.stream(client, created_after: ~D[2026-01-01])
 Accepts the same options as `list/2`, except `:cursor`. Pass `page_size: 30`, the
 maximum, to make fewer requests when reading many notes.
 
+### Search
+
+`Granola.Search.notes/2` searches titles and summaries.
+`Granola.Search.transcripts/2` searches the words spoken in meetings, and gives
+each note up to two short `:passages`:
+
+```elixir
+{:ok, result} =
+  Granola.Search.notes(client, keywords: ["budget review", "renewal"], participant: "acme.com")
+
+{:ok, result} =
+  Granola.Search.transcripts(client, keywords: ["pricing"], from_date: ~D[2026-10-01])
+
+for note <- result.notes, passage <- note.passages do
+  IO.puts("#{note.title}: #{passage.text}")
+end
+```
+
+A note needs to match only one keyword entry. Here that means both "budget" and
+"review", or "renewal".
+
+- Both take `:keywords`, `:participant`, `:from_date`, `:to_date`, `:cursor` and
+  `:page_size` (1–30, default 10).
+- `notes/2` also takes `:folder_id`, `:space_id` and `:updated_after`.
+- `transcripts/2` also takes `:note_ids`.
+
+`result.completion_status` is `"incomplete"` if the search stopped before finding
+every match. Narrow the search and try again.
+
+`Granola.Search.stream_notes/2` and `Granola.Search.stream_transcripts/2` page
+through all results lazily, and log a warning if the search was incomplete.
+
+Recent meetings can be missing from search until their summary is generated.
+
 ### List folders
 
 ```elixir

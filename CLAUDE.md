@@ -27,6 +27,7 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 - `lib/granola/notes.ex` — `list/2`, `get/3`, `stream/2`
 - `lib/granola/transcripts.ex` — `get/3`, `stream/3`; pages through one note's transcript
 - `lib/granola/audit.ex` — `list/2`, `stream/2` for the workspace audit log (Enterprise, separate API key)
+- `lib/granola/search.ex` — `notes/2`, `transcripts/2`, `stream_notes/2`, `stream_transcripts/2`; POST with a JSON body, and a follow-up page sends only `cursor` and `page_size`
 - `lib/granola/folders.ex` — `list/2`, `stream/2`
 - `lib/granola/spaces.ex` — `list/2`, `stream/2`
 - `lib/granola/webhook_endpoints.ex` — `create/2`, `list/1`, `update/3`, `delete/2`
@@ -46,6 +47,7 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 - `GET /v1/notes/{note_id}` — get a single note; pass `include: :transcript` for full transcript
 - `GET /v1/notes/{note_id}/transcript` — transcript in pages, with optional `from_time`, `cursor`, `page_size` (max 100); needed when get note returns `413`
 - `GET /v1/audit` — list audit events with optional `action`, `occurred_before`, `occurred_after`, `cursor`, `page_size` filters; ordered by `collected_at` newest first
+- `POST /v1/notes/search`, `POST /v1/notes/transcripts/search` — keyword search; the last page's `completion_status` is `exhausted` or `incomplete`
 - `stream/2` — lazy `Stream` that auto-paginates via cursor
 - `GET /v1/folders` — list folders with optional `cursor`, `page_size`
 - `GET /v1/spaces` — list spaces with optional `cursor`, `page_size`
