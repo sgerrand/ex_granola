@@ -244,4 +244,52 @@ defmodule Granola.NotesTest do
                {:error, %Req.TransportError{reason: :econnrefused}}
     end
   end
+
+  describe "delete/2 and delete_permanently/2" do
+    for {fun, query, permanent} <- [
+          {:delete, "", false},
+          {:delete_permanently, "permanent=true", true}
+        ] do
+      test "#{fun}/2 sends the right query and returns the receipt", %{client: client} do
+        Req.Test.stub(__MODULE__, fn conn ->
+          assert {conn.method, conn.request_path} == {"DELETE", "/v1/notes/not_1d3tmYTlCICgjy"}
+          assert conn.query_string == unquote(query)
+
+          Req.Test.json(conn, %{
+            id: "not_1d3tmYTlCICgjy",
+            object: "note",
+            deleted: true,
+            permanent: unquote(permanent)
+          })
+        end)
+
+        assert {:ok, %{deleted: true, permanent: unquote(permanent)}} =
+                 apply(Granola.Notes, unquote(fun), [client, "not_1d3tmYTlCICgjy"])
+      end
+
+      test "#{fun}/2 escapes the note ID and rejects an empty one", %{client: client} do
+        Req.Test.stub(__MODULE__, fn conn ->
+          assert conn.request_path == "/v1/notes/a%2Fb"
+          Req.Test.json(conn, %{deleted: true})
+        end)
+
+        assert {:ok, _} = apply(Granola.Notes, unquote(fun), [client, "a/b"])
+        assert_raise ArgumentError, fn -> apply(Granola.Notes, unquote(fun), [client, ""]) end
+      end
+
+      test "#{fun}/2 returns error tuples", %{client: client} do
+        Req.Test.stub(__MODULE__, fn conn ->
+          conn |> Plug.Conn.put_status(403) |> Req.Test.json(%{code: "FORBIDDEN"})
+        end)
+
+        assert {:error, {403, %{code: "FORBIDDEN"}}} =
+                 apply(Granola.Notes, unquote(fun), [client, "not_a"])
+
+        Req.Test.stub(__MODULE__, &Req.Test.transport_error(&1, :econnrefused))
+
+        assert {:error, %Req.TransportError{}} =
+                 apply(Granola.Notes, unquote(fun), [client, "not_a"])
+      end
+    end
+  end
 end

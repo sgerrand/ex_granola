@@ -107,4 +107,57 @@ defmodule Granola.Notes do
       list(client, Keyword.merge(base_opts, page_opts))
     end)
   end
+
+  @doc """
+  Moves a note to the trash.
+
+  Granola deletes notes in the trash for good after a set time. To delete a note
+  straight away, use `delete_permanently/2`.
+
+  The API key needs the **Delete notes and transcripts** permission, which is off
+  unless chosen when the key is made. A personal API key can only delete notes
+  its owner created. Deleting a note that is already in the trash succeeds.
+
+  Raises `ArgumentError` if the ID is empty.
+
+  ## Examples
+
+      iex> client = Granola.new(api_key: "grn_xxx")
+      iex> Granola.Notes.delete(client, "not_1d3tmYTlCICgjy")
+      {:ok, %{id: "not_1d3tmYTlCICgjy", object: "note", deleted: true, permanent: false}}
+
+  """
+  @spec delete(Client.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def delete(%Client{} = client, note_id), do: delete_note(client, note_id, [])
+
+  @doc """
+  Deletes a note for good, along with its transcript and attachments.
+
+  > #### This cannot be undone {: .warning}
+  >
+  > The note does not go to the trash. Use `delete/2` if you may want it back.
+
+  Needs the same permission as `delete/2`. Returns a `409` error if someone
+  restored the note while it was being deleted; try again.
+
+  Raises `ArgumentError` if the ID is empty.
+
+  ## Examples
+
+      iex> client = Granola.new(api_key: "grn_xxx")
+      iex> Granola.Notes.delete_permanently(client, "not_1d3tmYTlCICgjy")
+      {:ok, %{id: "not_1d3tmYTlCICgjy", object: "note", deleted: true, permanent: true}}
+
+  """
+  @spec delete_permanently(Client.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  def delete_permanently(%Client{} = client, note_id),
+    do: delete_note(client, note_id, permanent: true)
+
+  defp delete_note(%Client{req: req}, note_id, params) do
+    case Req.delete(req, url: "/notes/#{ID.encode!(note_id)}", params: params) do
+      {:ok, %{status: 200, body: body}} -> {:ok, body}
+      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
+      {:error, reason} -> {:error, reason}
+    end
+  end
 end
