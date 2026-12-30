@@ -24,8 +24,8 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 - `lib/granola.ex` — `new/1` entry point, delegates to `Granola.Client`
 - `lib/granola/client.ex` — `%Granola.Client{}` struct; wraps `Req.new/1` with base URL, bearer auth, and JSON decoding via `decoders: [json: &Jason.decode(&1, keys: keys)]`, where `keys` comes from the `:keys` option (`:atoms` default, `:strings` for open-ended payloads like audit events — atoms are never garbage collected)
 - `lib/granola/params.ex` — builds query params and request bodies; warns about unknown options and encodes `Date`/`DateTime` as ISO 8601 in UTC and rejects `NaiveDateTime`
-- `lib/granola/notes.ex` — `list/2`, `get/3`, `stream/2`
-- `lib/granola/transcripts.ex` — `get/3`, `stream/3`; pages through one note's transcript
+- `lib/granola/notes.ex` — `list/2`, `get/3`, `stream/2`, `delete/2` (trash), `delete_permanently/2` (its own function so that no option can trigger it by accident)
+- `lib/granola/transcripts.ex` — `get/3`, `stream/3` page through one note's transcript; `delete/2` is permanent
 - `lib/granola/audit.ex` — `list/2`, `stream/2` for the workspace audit log (Enterprise, separate API key)
 - `lib/granola/search.ex` — `notes/2`, `transcripts/2`, `stream_notes/2`, `stream_transcripts/2`; POST with a JSON body, and a follow-up page sends only `cursor` and `page_size`
 - `lib/granola/folders.ex` — `list/2`, `stream/2`
@@ -46,6 +46,8 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 - `GET /v1/notes` — list notes with optional `created_before`, `created_after`, `updated_after`, `folder_id`, `space_id`, `cursor`, `page_size` filters
 - `GET /v1/notes/{note_id}` — get a single note; pass `include: :transcript` for full transcript
 - `GET /v1/notes/{note_id}/transcript` — transcript in pages, with optional `from_time`, `cursor`, `page_size` (max 100); needed when get note returns `413`
+- `DELETE /v1/notes/{note_id}` — moves to the trash; `permanent=true` deletes for good
+- `DELETE /v1/notes/{note_id}/transcript` — always permanent
 - `GET /v1/audit` — list audit events with optional `action`, `occurred_before`, `occurred_after`, `cursor`, `page_size` filters; ordered by `collected_at` newest first
 - `POST /v1/notes/search`, `POST /v1/notes/transcripts/search` — keyword search; the last page's `completion_status` is `exhausted` or `incomplete`
 - `stream/2` — lazy `Stream` that auto-paginates via cursor
