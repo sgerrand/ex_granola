@@ -100,4 +100,36 @@ defmodule Granola.TranscriptsTest do
     items = client |> Granola.Transcripts.stream(@note_id, opts) |> Enum.to_list()
     assert Enum.map(items, & &1.text) == ["a", "b"]
   end
+
+  describe "delete/2" do
+    test "deletes only the transcript", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert {conn.method, conn.request_path} == {"DELETE", "/v1/notes/#{@note_id}/transcript"}
+        Req.Test.json(conn, %{id: @note_id, object: "note", transcript_deleted: true})
+      end)
+
+      assert {:ok, %{transcript_deleted: true}} = Granola.Transcripts.delete(client, @note_id)
+    end
+
+    test "escapes the note ID and rejects an empty one", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        assert conn.request_path == "/v1/notes/a%2Fb/transcript"
+        Req.Test.json(conn, %{transcript_deleted: true})
+      end)
+
+      assert {:ok, _} = Granola.Transcripts.delete(client, "a/b")
+      assert_raise ArgumentError, fn -> Granola.Transcripts.delete(client, "") end
+    end
+
+    test "returns error tuples", %{client: client} do
+      Req.Test.stub(__MODULE__, fn conn ->
+        conn |> Plug.Conn.put_status(403) |> Req.Test.json(%{code: "FORBIDDEN"})
+      end)
+
+      assert {:error, {403, %{code: "FORBIDDEN"}}} = Granola.Transcripts.delete(client, @note_id)
+
+      Req.Test.stub(__MODULE__, &Req.Test.transport_error(&1, :econnrefused))
+      assert {:error, %Req.TransportError{}} = Granola.Transcripts.delete(client, @note_id)
+    end
+  end
 end

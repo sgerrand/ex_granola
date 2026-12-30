@@ -140,6 +140,27 @@ Granola.Transcripts.stream(client, "not_1d3tmYTlCICgjy", page_size: 100)
 Pass `:from_time` (a `DateTime`) to start partway through. `:page_size` is 1–100,
 default 50. To fetch one page at a time, use `Granola.Transcripts.get/3`.
 
+### Delete a note or transcript
+
+```elixir
+# Move a note to the trash
+{:ok, _} = Granola.Notes.delete(client, "not_1d3tmYTlCICgjy")
+```
+
+These two cannot be undone:
+
+```elixir
+# Delete a note, its transcript and its attachments for good
+{:ok, _} = Granola.Notes.delete_permanently(client, "not_1d3tmYTlCICgjy")
+
+# Delete only the transcript for good, and keep the note and its summary
+{:ok, _} = Granola.Transcripts.delete(client, "not_1d3tmYTlCICgjy")
+```
+
+The API key needs the **Delete notes and transcripts** permission, which is off
+unless you choose it when you make the key. A personal API key can only delete
+notes and transcripts from notes its owner created.
+
 ### Stream all notes
 
 `Granola.Notes.stream/2` lazily paginates through all notes, fetching the next
