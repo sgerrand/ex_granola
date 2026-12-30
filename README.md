@@ -175,6 +175,17 @@ Granola.Notes.stream(client, created_after: ~D[2026-01-01])
 Accepts the same options as `list/2`, except `:cursor`. Pass `page_size: 30`, the
 maximum, to make fewer requests when reading many notes.
 
+A stream has no result to return an error in, so every stream function raises it
+instead. See [Error handling](#error-handling) for the exceptions to expect:
+
+```elixir
+try do
+  client |> Granola.Notes.stream() |> Enum.each(&save/1)
+rescue
+  error in Granola.Error -> Logger.error(Exception.message(error))
+end
+```
+
 ### Search
 
 `Granola.Search.notes/2` searches titles and summaries.

@@ -50,6 +50,22 @@ defmodule Granola.ErrorTest do
     assert Granola.Notes.list(client) == {:error, %Error{status: 502, body: "Bad gateway"}}
   end
 
+  test "is raised by a stream, after the items already read" do
+    Req.Test.stub(__MODULE__, fn conn ->
+      if conn.query_string =~ "cursor=" do
+        conn |> Plug.Conn.put_status(429) |> Req.Test.json(%{code: "RATE_LIMITED"})
+      else
+        Req.Test.json(conn, %{notes: [%{id: "not_a"}], hasMore: true, cursor: "next"})
+      end
+    end)
+
+    client = Granola.new(api_key: "grn_test", plug: {Req.Test, __MODULE__})
+    notes = Stream.each(Granola.Notes.stream(client), &send(self(), &1.id))
+
+    assert_raise Error, "Granola API returned 429 RATE_LIMITED", fn -> Stream.run(notes) end
+    assert_received "not_a"
+  end
+
   describe "message/1" do
     test "describes the problem" do
       assert Exception.message(error(@body, :atoms)) ==

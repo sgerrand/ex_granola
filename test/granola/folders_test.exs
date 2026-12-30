@@ -146,8 +146,9 @@ defmodule Granola.FoldersTest do
         Req.Test.transport_error(conn, :econnrefused)
       end)
 
-      assert catch_throw(client |> Granola.Folders.stream() |> Enum.to_list()) ==
-               {:error, %Req.TransportError{reason: :econnrefused}}
+      assert_raise Req.TransportError, fn ->
+        client |> Granola.Folders.stream() |> Enum.to_list()
+      end
     end
   end
 end

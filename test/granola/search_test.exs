@@ -152,11 +152,10 @@ defmodule Granola.SearchTest do
                "Granola search stopped"
     end
 
-    test "throw on error", %{client: client} do
+    test "raise on error", %{client: client} do
       Req.Test.stub(__MODULE__, &Req.Test.transport_error(&1, :econnrefused))
 
-      assert {:error, %Req.TransportError{}} =
-               catch_throw(client |> Search.stream_notes() |> Enum.to_list())
+      assert_raise Req.TransportError, fn -> client |> Search.stream_notes() |> Enum.to_list() end
     end
   end
 end

@@ -241,8 +241,7 @@ defmodule Granola.NotesTest do
         Req.Test.transport_error(conn, :econnrefused)
       end)
 
-      assert catch_throw(Granola.Notes.stream(client) |> Enum.to_list()) ==
-               {:error, %Req.TransportError{reason: :econnrefused}}
+      assert_raise Req.TransportError, fn -> Granola.Notes.stream(client) |> Enum.to_list() end
     end
   end
 
