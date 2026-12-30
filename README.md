@@ -188,6 +188,39 @@ through all results lazily, and log a warning if the search was incomplete.
 
 Recent meetings can be missing from search until their summary is generated.
 
+### Import a transcript
+
+`Granola.TranscriptImports.create/2` makes a private note from the transcript of
+a past meeting. It needs a personal API key with the **Personal notes** scope.
+
+```elixir
+{:ok, result} =
+  Granola.TranscriptImports.create(client,
+    title: "Quarterly yoghurt budget review",
+    meeting_started_at: ~U[2026-10-01 09:30:00Z],
+    transcript: "Alice Smith [00:05]: Let's review the roadmap.",
+    source: %{app: "otter", meeting_id: "mtg_12345"}
+  )
+
+result.note_id # "not_1d3tmYTlCICgjy"
+result.outcome # "imported", "already_imported" or "existing_meeting"
+```
+
+The transcript can be lines like the one above, or WebVTT or SRT subtitles. Pass
+`:source` so that sending the same transcript twice does not make two notes.
+
+If Granola already has a note for the meeting, nothing is imported: `:outcome` is
+`"existing_meeting"`, `:status` is `"skipped"` and `:note_id` is that note. Pass
+`on_duplicate: "allow"` to import anyway.
+
+Otherwise the summary is written in the background. Check every few seconds until
+`:status` is `"completed"` or `"failed"`, then fetch the note:
+
+```elixir
+{:ok, %{status: status, error: error}} =
+  Granola.TranscriptImports.get(client, result.note_id)
+```
+
 ### List folders
 
 ```elixir
