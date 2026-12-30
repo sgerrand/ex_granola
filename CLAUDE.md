@@ -30,6 +30,7 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 - `lib/granola/search.ex` — `notes/2`, `transcripts/2`, `stream_notes/2`, `stream_transcripts/2`; POST with a JSON body, and a follow-up page sends only `cursor` and `page_size`
 - `lib/granola/folders.ex` — `list/2`, `stream/2`
 - `lib/granola/spaces.ex` — `list/2`, `stream/2`
+- `lib/granola/transcript_imports.ex` — `create/2`, `get/2`; the summary is written in the background, so callers check `get/2`
 - `lib/granola/webhook_endpoints.ex` — `create/2`, `list/1`, `update/3`, `delete/2`
 - `lib/granola/webhooks.ex` — receiving side: `verify_and_parse/4`, `verify/4`, `parse/1`, `event_types/0`
 - `lib/granola/webhooks/signature.ex` — Standard Webhooks HMAC-SHA256 verification (`verify/4`, `sign/4`); no HTTP, no `Client`
@@ -51,6 +52,8 @@ Elixir HTTP client library for the [Granola API](https://docs.granola.ai/introdu
 - `stream/2` — lazy `Stream` that auto-paginates via cursor
 - `GET /v1/folders` — list folders with optional `cursor`, `page_size`
 - `GET /v1/spaces` — list spaces with optional `cursor`, `page_size`
+- `POST /v1/transcript-imports` — returns **201** for a new note, **200** if already imported or skipped as a duplicate
+- `GET /v1/transcript-imports/{note_id}` — import status
 - `POST /v1/webhook-endpoints` — returns **201**; `signing_secret` is returned once only
 - `GET /v1/webhook-endpoints`, `PATCH`/`DELETE /v1/webhook-endpoints/{id}`
 
