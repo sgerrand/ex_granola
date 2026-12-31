@@ -171,7 +171,7 @@ defmodule Granola.Search do
   end
 
   defp stream(opts, allowed, fetch) do
-    base_opts = opts |> Keyword.delete(:cursor) |> Params.build(allowed)
+    base_opts = Params.build(opts, allowed -- [:cursor])
 
     Paginator.stream(:notes, fn page_opts ->
       with {:ok, page} <- fetch.(Keyword.merge(base_opts, page_opts)) do

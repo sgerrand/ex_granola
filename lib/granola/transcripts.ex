@@ -65,7 +65,7 @@ defmodule Granola.Transcripts do
   """
   @spec stream(Client.t(), String.t(), keyword()) :: Enumerable.t()
   def stream(%Client{} = client, note_id, opts \\ []) do
-    base_opts = opts |> Keyword.delete(:cursor) |> Params.build(@params)
+    base_opts = Params.build(opts, @params -- [:cursor])
 
     Paginator.stream(:transcript, fn page_opts ->
       get(client, note_id, Keyword.merge(base_opts, page_opts))
