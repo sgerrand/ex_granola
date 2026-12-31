@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0](https://github.com/sgerrand/ex_granola/compare/v1.1.2...v1.2.0) (2026-12-30)
+
+
+### Features
+
+* add Granola.Search ([#58](https://github.com/sgerrand/ex_granola/issues/58)) ([4602336](https://github.com/sgerrand/ex_granola/commit/46023365a0da3e1165bcc2561564bae5d9f67ec4))
+* add Granola.Spaces ([#56](https://github.com/sgerrand/ex_granola/issues/56)) ([d942ba4](https://github.com/sgerrand/ex_granola/commit/d942ba49f0ed77ce879aa159b50b85b95363ac35))
+* add Granola.TranscriptImports ([#61](https://github.com/sgerrand/ex_granola/issues/61)) ([5a183f3](https://github.com/sgerrand/ex_granola/commit/5a183f3fa3371ee2c030d4d160253eb3012cf206))
+* add Granola.Transcripts for long transcripts ([#57](https://github.com/sgerrand/ex_granola/issues/57)) ([c72842c](https://github.com/sgerrand/ex_granola/commit/c72842c248a2f0ca56958ed6968e0d0597051155))
+* delete notes and transcripts ([#62](https://github.com/sgerrand/ex_granola/issues/62)) ([2312a90](https://github.com/sgerrand/ex_granola/commit/2312a903deb0008e223362bb1ffd6c6cd4578f8d))
+* filter notes by folder and space, and warn about unknown options ([#55](https://github.com/sgerrand/ex_granola/issues/55)) ([fe346e9](https://github.com/sgerrand/ex_granola/commit/fe346e93f3b695db89a0ab68698f2db59a5c3945))
+
 ## [1.1.2](https://github.com/sgerrand/ex_granola/compare/v1.1.1...v1.1.2) (2026-12-29)
 
 

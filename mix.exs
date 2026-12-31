@@ -2,7 +2,7 @@ defmodule Granola.MixProject do
   use Mix.Project
 
   @repo_url "https://github.com/sgerrand/ex_granola"
-  @version "1.1.2"
+  @version "1.2.0"
 
   def project do
     [
