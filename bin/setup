@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-brew install actionlint check-jsonschema lefthook markdownlint-cli2
+brew install check-jsonschema lefthook markdownlint-cli2
+brew tap jdx/arbitre https://github.com/jdx/arbitre
+brew install --cask jdx/arbitre/arbitre
 lefthook install
