@@ -452,8 +452,9 @@ Things to know before you build on this:
 
 ### Error handling
 
-All functions that call the API return `{:ok, result}` on success or
-`{:error, exception}` on failure.
+Functions that call the API return `{:ok, result}` on success or
+`{:error, exception}` on failure. The stream functions are different: they raise
+the exception while you read from the stream.
 
 A `Granola.Error` is an error response from Granola. It has the `status`,
 `code`, `message`, `details`, `request_id` and whole `body` of the response. See
