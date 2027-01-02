@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0](https://github.com/sgerrand/ex_granola/compare/v1.2.0...v2.0.0) (2027-01-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* functions that call the API return `{:error, %Granola.Error{status: status, body: body}}` for an error response, not `{:error, {status, body}}`. The stream functions raise errors instead of throwing them, so replace `catch {:error, reason}` around a stream with `rescue`.
+* **params:** functions that call the API raise `ArgumentError` for an unknown option, where they used to log a warning and carry on. The stream functions also raise if given `:cursor`.
+
+### Features
+
+* **params:** raise for options a function does not know ([#64](https://github.com/sgerrand/ex_granola/issues/64)) ([66bb37e](https://github.com/sgerrand/ex_granola/commit/66bb37e77185f770551258d2d7e4f7b44dc9969a))
+* return and raise Granola.Error ([9421a7a](https://github.com/sgerrand/ex_granola/commit/9421a7aa583d08dac8dc64426f188092682a680f))
+
 ## [1.2.0](https://github.com/sgerrand/ex_granola/compare/v1.1.2...v1.2.0) (2026-12-30)
 
 
