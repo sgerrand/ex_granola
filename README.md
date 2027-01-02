@@ -465,8 +465,9 @@ the [list of codes](https://docs.granola.ai/introduction#errors), and quote the
 case Granola.Notes.get(client, id) do
   {:ok, note} -> note
   {:error, %Granola.Error{status: 404}} -> :not_found
-  {:error, %Granola.Error{code: "INVALID_API_KEY"}} -> :unauthorized
+  {:error, %Granola.Error{status: 401}} -> :unauthorized
   {:error, %Req.TransportError{} = err} -> {:network_error, err}
+  {:error, err} -> {:error, err}
 end
 ```
 
