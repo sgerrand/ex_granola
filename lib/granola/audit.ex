@@ -44,6 +44,7 @@ defmodule Granola.Audit do
   alias Granola.Client
   alias Granola.Paginator
   alias Granola.Params
+  alias Granola.Response
 
   @params [:action, :occurred_before, :occurred_after, :cursor, :page_size]
 
@@ -73,15 +74,13 @@ defmodule Granola.Audit do
       {:ok, %{"events" => [...], "hasMore" => true, "cursor" => "eyJ..."}}
 
   """
-  @spec list(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec list(Client.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def list(%Client{req: req}, opts \\ []) do
     params = Params.build(opts, @params)
 
-    case Req.get(req, url: "/audit", params: params) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
-      {:error, reason} -> {:error, reason}
-    end
+    req
+    |> Req.get(url: "/audit", params: params)
+    |> Response.handle()
   end
 
   @doc """

@@ -73,7 +73,8 @@ defmodule Granola.TranscriptsTest do
         conn |> Plug.Conn.put_status(403) |> Req.Test.json(%{code: "FORBIDDEN"})
       end)
 
-      assert {:error, {403, %{code: "FORBIDDEN"}}} = Granola.Transcripts.get(client, @note_id)
+      assert {:error, %Granola.Error{status: 403, code: "FORBIDDEN"}} =
+               Granola.Transcripts.get(client, @note_id)
     end
 
     test "returns error tuple on transport error", %{client: client} do
@@ -126,7 +127,8 @@ defmodule Granola.TranscriptsTest do
         conn |> Plug.Conn.put_status(403) |> Req.Test.json(%{code: "FORBIDDEN"})
       end)
 
-      assert {:error, {403, %{code: "FORBIDDEN"}}} = Granola.Transcripts.delete(client, @note_id)
+      assert {:error, %Granola.Error{status: 403, code: "FORBIDDEN"}} =
+               Granola.Transcripts.delete(client, @note_id)
 
       Req.Test.stub(__MODULE__, &Req.Test.transport_error(&1, :econnrefused))
       assert {:error, %Req.TransportError{}} = Granola.Transcripts.delete(client, @note_id)

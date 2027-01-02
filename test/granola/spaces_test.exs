@@ -35,7 +35,8 @@ defmodule Granola.SpacesTest do
         conn |> Plug.Conn.put_status(404) |> Req.Test.json(%{code: "NOT_FOUND"})
       end)
 
-      assert {:error, {404, %{code: "NOT_FOUND"}}} = Granola.Spaces.list(client)
+      assert {:error, %Granola.Error{status: 404, code: "NOT_FOUND"}} =
+               Granola.Spaces.list(client)
     end
 
     test "returns error tuple on transport error", %{client: client} do

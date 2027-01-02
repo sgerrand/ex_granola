@@ -15,10 +15,10 @@ defmodule Granola.Paginator do
   Reads envelopes decoded with either atom or string keys, so it works whichever
   `:keys` the client was built with.
 
-  Mirrors the error handling of the list functions by throwing the
-  `{:error, reason}` tuple, since a `Stream` cannot return one.
+  Raises the exception from an `{:error, exception}` tuple, since a `Stream`
+  cannot return one.
   """
-  @spec stream(atom(), (keyword() -> {:ok, map()} | {:error, term()})) :: Enumerable.t()
+  @spec stream(atom(), (keyword() -> {:ok, map()} | {:error, Exception.t()})) :: Enumerable.t()
   def stream(key, fetch) when is_atom(key) and is_function(fetch, 1) do
     Stream.resource(
       fn -> nil end,
@@ -31,7 +31,7 @@ defmodule Granola.Paginator do
 
           case fetch.(page_opts) do
             {:ok, page} -> next_page(page, key)
-            {:error, _} = err -> throw(err)
+            {:error, exception} -> raise exception
           end
       end,
       fn _ -> :ok end

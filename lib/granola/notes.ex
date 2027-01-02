@@ -7,6 +7,7 @@ defmodule Granola.Notes do
   alias Granola.ID
   alias Granola.Paginator
   alias Granola.Params
+  alias Granola.Response
 
   @list_params [
     :created_before,
@@ -42,15 +43,13 @@ defmodule Granola.Notes do
       {:ok, %{notes: [...], hasMore: false, cursor: nil}}
 
   """
-  @spec list(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec list(Client.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def list(%Client{req: req}, opts \\ []) do
     params = Params.build(opts, @list_params)
 
-    case Req.get(req, url: "/notes", params: params) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
-      {:error, reason} -> {:error, reason}
-    end
+    req
+    |> Req.get(url: "/notes", params: params)
+    |> Response.handle()
   end
 
   @doc """
@@ -74,15 +73,13 @@ defmodule Granola.Notes do
       {:ok, %{id: "not_1d3tmYTlCICgjy", transcript: [...], ...}}
 
   """
-  @spec get(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec get(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def get(%Client{req: req}, note_id, opts \\ []) do
     params = opts |> Params.build([:include]) |> Keyword.reject(fn {_, value} -> value == nil end)
 
-    case Req.get(req, url: "/notes/#{ID.encode!(note_id)}", params: params) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
-      {:error, reason} -> {:error, reason}
-    end
+    req
+    |> Req.get(url: "/notes/#{ID.encode!(note_id)}", params: params)
+    |> Response.handle()
   end
 
   @doc """
@@ -127,7 +124,7 @@ defmodule Granola.Notes do
       {:ok, %{id: "not_1d3tmYTlCICgjy", object: "note", deleted: true, permanent: false}}
 
   """
-  @spec delete(Client.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec delete(Client.t(), String.t()) :: {:ok, map()} | {:error, Exception.t()}
   def delete(%Client{} = client, note_id), do: delete_note(client, note_id, [])
 
   @doc """
@@ -149,15 +146,13 @@ defmodule Granola.Notes do
       {:ok, %{id: "not_1d3tmYTlCICgjy", object: "note", deleted: true, permanent: true}}
 
   """
-  @spec delete_permanently(Client.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec delete_permanently(Client.t(), String.t()) :: {:ok, map()} | {:error, Exception.t()}
   def delete_permanently(%Client{} = client, note_id),
     do: delete_note(client, note_id, permanent: true)
 
   defp delete_note(%Client{req: req}, note_id, params) do
-    case Req.delete(req, url: "/notes/#{ID.encode!(note_id)}", params: params) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
-      {:error, reason} -> {:error, reason}
-    end
+    req
+    |> Req.delete(url: "/notes/#{ID.encode!(note_id)}", params: params)
+    |> Response.handle()
   end
 end

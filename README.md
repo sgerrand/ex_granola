@@ -175,6 +175,17 @@ Granola.Notes.stream(client, created_after: ~D[2026-01-01])
 Accepts the same options as `list/2`, except `:cursor`. Pass `page_size: 30`, the
 maximum, to make fewer requests when reading many notes.
 
+A stream has no result to return an error in, so every stream function raises it
+instead. See [Error handling](#error-handling) for the exceptions to expect:
+
+```elixir
+try do
+  client |> Granola.Notes.stream() |> Enum.each(&save/1)
+rescue
+  error in Granola.Error -> Logger.error(Exception.message(error))
+end
+```
+
 ### Search
 
 `Granola.Search.notes/2` searches titles and summaries.
@@ -441,14 +452,22 @@ Things to know before you build on this:
 
 ### Error handling
 
-All functions return `{:ok, result}` on success or `{:error, reason}` on failure:
+Functions that call the API return `{:ok, result}` on success or
+`{:error, exception}` on failure. The stream functions are different: they raise
+the exception while you read from the stream.
+
+A `Granola.Error` is an error response from Granola. It has the `status`,
+`code`, `message`, `details`, `request_id` and whole `body` of the response. See
+the [list of codes](https://docs.granola.ai/introduction#errors), and quote the
+`request_id` if you contact Granola support.
 
 ```elixir
 case Granola.Notes.get(client, id) do
   {:ok, note} -> note
-  {:error, {404, _body}} -> :not_found
-  {:error, {401, _body}} -> :unauthorized
+  {:error, %Granola.Error{status: 404}} -> :not_found
+  {:error, %Granola.Error{status: 401}} -> :unauthorized
   {:error, %Req.TransportError{} = err} -> {:network_error, err}
+  {:error, err} -> {:error, err}
 end
 ```
 

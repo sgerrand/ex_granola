@@ -14,6 +14,7 @@ defmodule Granola.Transcripts do
   alias Granola.ID
   alias Granola.Paginator
   alias Granola.Params
+  alias Granola.Response
 
   @params [:from_time, :cursor, :page_size]
 
@@ -39,15 +40,13 @@ defmodule Granola.Transcripts do
       {:ok, %{transcript: [%{speaker: %{...}, text: "...", ...}], hasMore: true, cursor: "eyJ..."}}
 
   """
-  @spec get(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec get(Client.t(), String.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def get(%Client{req: req}, note_id, opts \\ []) do
     url = "/notes/#{ID.encode!(note_id)}/transcript"
 
-    case Req.get(req, url: url, params: Params.build(opts, @params)) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
-      {:error, reason} -> {:error, reason}
-    end
+    req
+    |> Req.get(url: url, params: Params.build(opts, @params))
+    |> Response.handle()
   end
 
   @doc """
@@ -93,12 +92,10 @@ defmodule Granola.Transcripts do
       {:ok, %{id: "not_1d3tmYTlCICgjy", object: "note", transcript_deleted: true}}
 
   """
-  @spec delete(Client.t(), String.t()) :: {:ok, map()} | {:error, term()}
+  @spec delete(Client.t(), String.t()) :: {:ok, map()} | {:error, Exception.t()}
   def delete(%Client{req: req}, note_id) do
-    case Req.delete(req, url: "/notes/#{ID.encode!(note_id)}/transcript") do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
-      {:error, reason} -> {:error, reason}
-    end
+    req
+    |> Req.delete(url: "/notes/#{ID.encode!(note_id)}/transcript")
+    |> Response.handle()
   end
 end

@@ -8,6 +8,7 @@ defmodule Granola.Spaces do
   alias Granola.Client
   alias Granola.Paginator
   alias Granola.Params
+  alias Granola.Response
 
   @params [:cursor, :page_size]
 
@@ -26,13 +27,11 @@ defmodule Granola.Spaces do
       {:ok, %{spaces: [%{id: "spa_...", name: "Product team", ...}], hasMore: false, cursor: nil}}
 
   """
-  @spec list(Client.t(), keyword()) :: {:ok, map()} | {:error, term()}
+  @spec list(Client.t(), keyword()) :: {:ok, map()} | {:error, Exception.t()}
   def list(%Client{req: req}, opts \\ []) do
-    case Req.get(req, url: "/spaces", params: Params.build(opts, @params)) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: status, body: body}} -> {:error, {status, body}}
-      {:error, reason} -> {:error, reason}
-    end
+    req
+    |> Req.get(url: "/spaces", params: Params.build(opts, @params))
+    |> Response.handle()
   end
 
   @doc """

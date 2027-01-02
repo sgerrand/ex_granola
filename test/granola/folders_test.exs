@@ -43,7 +43,7 @@ defmodule Granola.FoldersTest do
         |> Req.Test.json(%{error: "Unauthorized - Invalid API key"})
       end)
 
-      assert {:error, {401, _body}} = Granola.Folders.list(client)
+      assert {:error, %Granola.Error{status: 401}} = Granola.Folders.list(client)
     end
 
     test "returns error tuple on transport error", %{client: client} do
@@ -146,8 +146,9 @@ defmodule Granola.FoldersTest do
         Req.Test.transport_error(conn, :econnrefused)
       end)
 
-      assert catch_throw(client |> Granola.Folders.stream() |> Enum.to_list()) ==
-               {:error, %Req.TransportError{reason: :econnrefused}}
+      assert_raise Req.TransportError, fn ->
+        client |> Granola.Folders.stream() |> Enum.to_list()
+      end
     end
   end
 end
